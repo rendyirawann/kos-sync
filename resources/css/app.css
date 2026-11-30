@@ -1,11 +1,115 @@
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@source '../views/frontend/**/*.blade.php';
+@source '../views/components/frontend/**/*.blade.php';
+@source '../views/components/facility-icon.blade.php';
+@source '../../config/kos.php';
+@source '../js/frontend.js';
 
+/*
+ * Brand Kos Sync — violet (utama), navy (latar gelap), teal (aksen).
+ * brand-600 (#5b4ff5) di atas putih: kontras 5.4:1 (WCAG AA).
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --color-brand-50: #f3f1ff;
+    --color-brand-100: #e9e5ff;
+    --color-brand-200: #d4ccff;
+    --color-brand-300: #b4a7ff;
+    --color-brand-400: #8f7dff;
+    --color-brand-500: #7461fb;
+    --color-brand-600: #5b4ff5;
+    --color-brand-700: #4a3ddb;
+    --color-brand-800: #3c32b0;
+    --color-brand-900: #2f2a85;
+    --color-brand-950: #1b1850;
+
+    --color-navy-800: #1c1a4f;
+    --color-navy-900: #13113d;
+    --color-navy-950: #0b0a26;
+
+    --color-accent-50: #f0fdfa;
+    --color-accent-100: #ccfbf1;
+    --color-accent-300: #5eead4;
+    --color-accent-400: #2dd4bf;
+    --color-accent-500: #14b8a6;
+    --color-accent-600: #0d9488;
+    --color-accent-700: #0f766e;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-[#f7f7fc] text-slate-800 antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 bg-linear-to-r from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-600/25 hover:from-brand-600 hover:to-brand-800;
+    }
+
+    .btn-whatsapp {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 bg-[#1da851] text-white shadow-sm hover:bg-[#178a43];
+    }
+
+    .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700;
+    }
+
+    .card {
+        @apply rounded-2xl border border-slate-200/70 bg-white shadow-[0_8px_30px_-12px_rgba(30,27,90,.18)];
+    }
+
+    .form-label {
+        @apply mb-1.5 block text-sm font-semibold text-slate-700;
+    }
+
+    .form-input {
+        @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-xs
+            placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none;
+    }
+
+    .form-input.is-invalid {
+        @apply border-rose-500 focus:border-rose-500 focus:ring-rose-200;
+    }
+
+    .form-error {
+        @apply mt-1.5 text-sm text-rose-600;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700;
+    }
 }

@@ -5,7 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            // app.js = Echo/Reverb (panel admin, opsional); frontend.js = halaman publik (Alpine).
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/frontend.js'],
             refresh: true,
         }),
         tailwindcss(),

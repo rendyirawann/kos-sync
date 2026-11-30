@@ -2,10 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\Property;
+use App\Models\RoomType;
 use App\Support\Brand;
 use App\View\Composers\NotificationComposer;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -23,11 +28,32 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->configureModels();
         $this->configureUrls();
         $this->configureAuthorization();
         $this->configurePasswordPolicy();
         $this->configureRateLimiting();
         $this->shareBranding();
+    }
+
+    /**
+     * Ketatkan Eloquent di luar production (N+1 & mass assignment langsung
+     * ketahuan saat development) dan pakai alias morph yang stabil.
+     */
+    private function configureModels(): void
+    {
+        Model::preventLazyLoading(! $this->app->isProduction());
+        Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+
+        Relation::morphMap([
+            'property' => Property::class,
+            'room_type' => RoomType::class,
+        ]);
+
+        // Sitemap ikut diperbarui saat data kos berubah.
+        $forgetSitemap = fn () => Cache::forget('seo.sitemap');
+        Property::saved($forgetSitemap);
+        Property::deleted($forgetSitemap);
     }
 
     /** Force canonical absolute URLs behind TLS in production. */
@@ -87,6 +113,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('password', fn (Request $request) => Limit::perMinute($limits['password'])
             ->by(strtolower((string) $request->input('email')) . '|' . $request->ip()));
+
+        // Form publik (pengajuan sewa, konfirmasi bayar, cek pesanan): per IP.
+        RateLimiter::for('booking', fn (Request $request) => [
+            Limit::perMinute($limits['booking'])->by('booking|' . $request->ip()),
+            Limit::perDay($limits['booking'] * 10)->by('booking-day|' . $request->ip()),
+        ]);
     }
 
     /** Expose settings + resolved brand identity to every view. */

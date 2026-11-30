@@ -2,48 +2,55 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * Membuat akun Superadmin (pemilik kos) bila belum ada.
+ *
+ * Email & password diambil dari SEED_SUPERADMIN_EMAIL / SEED_SUPERADMIN_PASSWORD.
+ * Bila password kosong, dibuat password acak yang ditampilkan SEKALI di
+ * terminal — segera ganti setelah login pertama.
+ */
 class SuperAdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // 1. Reset Cached Roles/Permissions (Wajib agar tidak error cache)
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // 2. Buat Role 'Superadmin' jika belum ada
-        $role = Role::firstOrCreate(
-            ['name' => 'Superadmin', 'guard_name' => 'web']
-        );
+        $role = Role::firstOrCreate(['name' => 'Superadmin', 'guard_name' => 'web']);
 
-        // 3. Buat User Superadmin
-        // Di dalam file SuperAdminSeeder.php bagian create user
-        $user = User::firstOrCreate(
-            ['email' => 'superadmin@gmail.com'],
-            [
-                'name'              => 'Super Administrator',
-                'username'          => 'superadmin', // Pastikan username diisi
-                'password'          => Hash::make('12qwaszx123!!@@##'),
-                'no_wa'             => '08123456789',
-                'email_verified_at' => now(),
-                'is_active'         => true,
-            ]
-        );
+        $email = (string) config('auth.superadmin.email');
 
-        // 4. Assign Role Superadmin ke User tersebut
-        if (!$user->hasRole('Superadmin')) {
-            $user->assignRole($role);
+        if (User::query()->where('email', $email)->exists()) {
+            User::query()->where('email', $email)->first()?->assignRole($role);
+            $this->command?->info('Superadmin sudah ada: ' . $email);
+
+            return;
         }
 
-        $this->command->info('User Superadmin berhasil dibuat!');
-        $this->command->info('Email: superadmin@gmail.com');
-        $this->command->info('Pass : 12qwaszx123!!@@##');
+        $configured = (string) config('auth.superadmin.password');
+        $password = $configured !== '' ? $configured : Str::password(16);
+
+        $user = User::create([
+            'name' => 'Super Administrator',
+            'username' => 'superadmin',
+            'email' => $email,
+            'password' => Hash::make($password),
+            'no_wa' => '08123456789',
+            'is_active' => true,
+        ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $user->assignRole($role);
+
+        $this->command?->info('Superadmin dibuat: ' . $email);
+
+        if ($configured === '') {
+            $this->command?->warn('Password acak (simpan & segera ganti): ' . $password);
+        }
     }
 }

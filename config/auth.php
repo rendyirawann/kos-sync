@@ -112,4 +112,13 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Akun Superadmin awal yang dibuat oleh SuperAdminSeeder.
+    | Password kosong = dibuat acak dan ditampilkan sekali di terminal.
+    */
+    'superadmin' => [
+        'email' => env('SEED_SUPERADMIN_EMAIL', 'superadmin@gmail.com'),
+        'password' => env('SEED_SUPERADMIN_PASSWORD', ''),
+    ],
+
 ];

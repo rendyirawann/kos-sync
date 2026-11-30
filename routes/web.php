@@ -20,14 +20,57 @@ use App\Http\Controllers\Backend\UserManagement\UserController;
 use App\Http\Controllers\Backend\Help\LogActivityController;
 use App\Http\Controllers\Backend\Settings\SettingController;
 
+// Kos (admin)
+use App\Http\Controllers\Backend\Kos\BookingController;
+use App\Http\Controllers\Backend\Kos\FacilityController;
+use App\Http\Controllers\Backend\Kos\ImageController;
+use App\Http\Controllers\Backend\Kos\KosSettingController;
+use App\Http\Controllers\Backend\Kos\PropertyController;
+use App\Http\Controllers\Backend\Kos\RoomController;
+use App\Http\Controllers\Backend\Kos\RoomTypeController;
+
+// Publik
+use App\Http\Controllers\Frontend\BookingController as PublicBookingController;
+use App\Http\Controllers\Frontend\BookingTrackingController;
+use App\Http\Controllers\Frontend\HomeController;
+use App\Http\Controllers\Frontend\PropertyController as PublicPropertyController;
+use App\Http\Controllers\Frontend\SeoController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
 */
 
-// The app has no public front page — everything lives behind the admin login.
-Route::redirect('/', '/admin/login');
+/*
+|--------------------------------------------------------------------------
+| Halaman publik (landing page iklan kamar kos)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', HomeController::class)->name('home');
+Route::get('/kos/{property:slug}', [PublicPropertyController::class, 'show'])->name('kos.show');
+Route::get('/kos/{property:slug}/sewa', [PublicBookingController::class, 'create'])->name('kos.booking.create');
+Route::post('/kos/{property:slug}/sewa', [PublicBookingController::class, 'store'])
+    ->middleware(['throttle:booking', 'antispam'])
+    ->name('kos.booking.store');
+
+Route::get('/cek-pesanan', [BookingTrackingController::class, 'lookupForm'])->name('booking.lookup');
+Route::post('/cek-pesanan', [BookingTrackingController::class, 'lookup'])
+    ->middleware(['throttle:booking', 'antispam'])
+    ->name('booking.lookup.submit');
+
+// Halaman status pesanan hanya bisa dibuka lewat signed URL (dikirim via email/WA).
+Route::get('/pesanan/{booking:code}', [BookingTrackingController::class, 'show'])
+    ->middleware('signed')
+    ->name('booking.track');
+Route::post('/pesanan/{booking:code}/pembayaran', [BookingTrackingController::class, 'storePayment'])
+    ->middleware(['signed', 'throttle:booking', 'antispam'])
+    ->name('booking.payment.store');
+
+// SEO — tidak terkena rate limit umum.
+Route::get('/robots.txt', [SeoController::class, 'robots'])->withoutMiddleware('throttle:web')->name('robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->withoutMiddleware('throttle:web')->name('sitemap');
 
 Route::middleware(['auth', 'forbid-banned-user'])->group(function () {
 
@@ -89,6 +132,57 @@ Route::middleware(['auth', 'forbid-banned-user'])->group(function () {
     Route::get('/admin/settings', [SettingController::class, 'index'])
         ->middleware('can:view_resources')
         ->name('settings.index');
+
+    /*
+    |----------------------------------------------------------------------
+    | Manajemen kos: kos, tipe kamar, kamar, fasilitas, galeri, pengaturan.
+    |----------------------------------------------------------------------
+    */
+    Route::middleware('can:kos.manage')->group(function () {
+        Route::resource('/admin/properties', PropertyController::class)
+            ->middlewareFor(['store', 'update', 'destroy'], 'throttle:write');
+        Route::resource('/admin/room-types', RoomTypeController::class)->except('show')
+            ->middlewareFor(['store', 'update', 'destroy'], 'throttle:write');
+        Route::resource('/admin/rooms', RoomController::class)->except('show')
+            ->middlewareFor(['store', 'update', 'destroy'], 'throttle:write');
+        Route::resource('/admin/facilities', FacilityController::class)->except(['show', 'create'])
+            ->middlewareFor(['store', 'update', 'destroy'], 'throttle:write');
+
+        Route::middleware('throttle:write')->group(function () {
+            Route::patch('/admin/rooms/{room}/status', [RoomController::class, 'updateStatus'])->name('rooms.status');
+            Route::patch('/admin/images/{image}/cover', [ImageController::class, 'cover'])->name('images.cover');
+            Route::delete('/admin/images/{image}', [ImageController::class, 'destroy'])->name('images.destroy');
+            Route::put('/admin/kos-settings', [KosSettingController::class, 'update'])->name('kos-settings.update');
+        });
+
+        Route::get('/admin/kos-settings', [KosSettingController::class, 'edit'])->name('kos-settings.edit');
+    });
+
+    /*
+    |----------------------------------------------------------------------
+    | Pemesanan & verifikasi pembayaran.
+    |----------------------------------------------------------------------
+    */
+    Route::middleware('can:booking.manage')->group(function () {
+        Route::get('/admin/bookings', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('/admin/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::get('/admin/bookings/{booking}/payments/{payment}/proof', [BookingController::class, 'proof'])
+            ->scopeBindings()
+            ->name('bookings.payments.proof');
+
+        Route::middleware('throttle:write')->group(function () {
+            Route::post('/admin/bookings/{booking}/confirm', [BookingController::class, 'confirm'])->name('bookings.confirm');
+            Route::post('/admin/bookings/{booking}/reject', [BookingController::class, 'reject'])->name('bookings.reject');
+            Route::post('/admin/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+            Route::post('/admin/bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
+            Route::post('/admin/bookings/{booking}/payments/{payment}/verify', [BookingController::class, 'verifyPayment'])
+                ->scopeBindings()
+                ->name('bookings.payments.verify');
+            Route::post('/admin/bookings/{booking}/payments/{payment}/reject', [BookingController::class, 'rejectPayment'])
+                ->scopeBindings()
+                ->name('bookings.payments.reject');
+        });
+    });
 
     /*
     |----------------------------------------------------------------------

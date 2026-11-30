@@ -45,9 +45,15 @@ class RolePermissionSeeder extends Seeder
             'role.massdelete',
         ];
 
+        // --- Bisnis kos ---
+        $kosPermissions = [
+            'kos.manage',      // kos, tipe kamar, kamar, fasilitas, galeri, pengaturan kos
+            'booking.manage',  // pengajuan sewa & verifikasi pembayaran
+        ];
+
         // Create all permissions
         $allPermissions = array_merge(
-            $navPermissions, $userPermissions, $rolePermissions
+            $navPermissions, $userPermissions, $rolePermissions, $kosPermissions
         );
 
         foreach ($allPermissions as $permission) {
@@ -73,6 +79,7 @@ class RolePermissionSeeder extends Seeder
             'view_dashboard',
             'view_data_master',
             'view_help',
+            'booking.manage',
         ];
         $roleAdmin->syncPermissions($adminPermissions);
     }

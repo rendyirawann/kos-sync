@@ -21,7 +21,7 @@ return new class extends Migration
             'site_author' => $appName,
             'site_favicon' => '',
             'site_og_image' => '',
-            'site_theme_color' => '#0f766e',
+            'site_theme_color' => '#5b4ff5',
             'seo_robots' => 'index, follow',
             'seo_twitter_handle' => '',
             'seo_google_verification' => '',

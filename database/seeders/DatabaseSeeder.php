@@ -3,19 +3,23 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\Table;
-use App\Models\Category;
-use App\Models\Menu;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
+/**
+ * Seeder utama: role & permission, akun Superadmin, master fasilitas,
+ * dan data contoh kos (hanya di environment local).
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
     public function run(): void
     {
         $this->call([
             RolePermissionSeeder::class,
             SuperAdminSeeder::class,
+            FacilitySeeder::class,
         ]);
+
+        if (app()->environment('local')) {
+            $this->call([KosDemoSeeder::class, DemoBookingSeeder::class]);
+        }
     }
 }

@@ -51,6 +51,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Anti Spam (form publik)
+    |--------------------------------------------------------------------------
+    |
+    | Honeypot + time-trap: form yang dikirim lebih cepat dari min_seconds
+    | setelah dibuka ditolak diam-diam.
+    |
+    */
+
+    'spam' => [
+        'enabled' => env('SECURITY_SPAM_PROTECTION', true),
+        'min_seconds' => (int) env('SECURITY_SPAM_MIN_SECONDS', 3),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Rate Limits (requests per minute)
     |--------------------------------------------------------------------------
     */
@@ -70,6 +85,9 @@ return [
 
         // JSON API surface.
         'api' => (int) env('RATE_LIMIT_API', 60),
+
+        // Form publik: pengajuan sewa / konfirmasi bayar / cek pesanan (per IP).
+        'booking' => (int) env('RATE_LIMIT_BOOKING', 6),
     ],
 
 ];
