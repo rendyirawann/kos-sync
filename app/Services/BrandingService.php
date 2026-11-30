@@ -104,7 +104,7 @@ class BrandingService
 
         $single = $words[0] ?? 'A';
 
-        // "StarterTemp" -> "ST" by picking up the internal capital letters.
+        // "KosSync" -> "KS" dengan mengambil huruf kapital di dalam kata.
         if (preg_match_all('/\p{Lu}/u', $single, $m) && count($m[0]) >= 2) {
             return Str::upper($m[0][0] . $m[0][1]);
         }
@@ -421,7 +421,7 @@ class BrandingService
             $white = imagecolorallocate($img, 255, 255, 255);
             $muted = imagecolorallocatealpha($img, 255, 255, 255, 40);
             @imagettftext($img, 62, 0, 428, 315, $white, $font, Str::limit($appName, 18, ''));
-            @imagettftext($img, 26, 0, 432, 372, $muted, $font, 'Admin Dashboard');
+            @imagettftext($img, 26, 0, 432, 372, $muted, $font, 'Sewa Kamar Kos Online');
         }
 
         return $img;

@@ -1,10 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "kos-sync/kos-sync",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "description": "Kos Sync — aplikasi pemilik kos untuk memasang iklan kamar tersedia, menerima pengajuan sewa, dan konfirmasi pembayaran via WhatsApp & email.",
+    "keywords": [
+        "kos",
+        "sewa kamar",
+        "laravel",
+        "booking"
+    ],
+    "license": "proprietary",
     "require": {
         "php": "^8.2",
         "cybercog/laravel-ban": "^4.10",

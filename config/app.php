@@ -13,7 +13,12 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Kos Sync'),
+
+    /*
+    | Deskripsi singkat aplikasi — dipakai sebagai meta description default.
+    */
+    'description' => env('APP_DESCRIPTION', 'Cari dan sewa kamar kos dengan mudah. Lihat kamar tersedia, fasilitas, dan harga, lalu ajukan sewa dengan konfirmasi via WhatsApp dan email.'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,11 +83,11 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'id'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'id_ID'),
 
     /*
     |--------------------------------------------------------------------------

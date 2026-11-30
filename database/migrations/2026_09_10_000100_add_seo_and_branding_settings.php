@@ -11,25 +11,25 @@ return new class extends Migration
      */
     private function defaults(): array
     {
-        $appName = config('app.name', 'StarterTemp');
+        $appName = config('app.name', 'Kos Sync');
 
         return [
             'site_short_name' => \Illuminate\Support\Str::limit($appName, 12, ''),
-            'site_tagline' => 'Modern Admin Dashboard',
-            'site_description' => $appName . ' — panel administrasi modern untuk mengelola pengguna, hak akses, dan operasional aplikasi Anda.',
-            'site_keywords' => strtolower($appName) . ', admin panel, dashboard, manajemen pengguna, laravel',
-            'site_author' => 'Rendy Irawan',
-            'site_favicon' => 'assets/media/branding/favicon.ico',
-            'site_og_image' => 'assets/media/branding/og-image.png',
-            'site_theme_color' => '#4f46e5',
-            'seo_robots' => 'noindex, nofollow',
+            'site_tagline' => 'Sewa Kamar Kos Online',
+            'site_description' => (string) config('app.description'),
+            'site_keywords' => (string) config('seo.keywords'),
+            'site_author' => $appName,
+            'site_favicon' => '',
+            'site_og_image' => '',
+            'site_theme_color' => '#0f766e',
+            'seo_robots' => 'index, follow',
             'seo_twitter_handle' => '',
             'seo_google_verification' => '',
             // Self-service registration is off by default on an admin panel.
             'allow_registration' => '0',
-            'footer_owner' => 'Rendy Irawan',
-            'footer_github' => 'https://github.com/rendyirawann',
-            'footer_linkedin' => 'https://linkedin.com/in/rendyirawann',
+            'footer_owner' => $appName,
+            'footer_github' => '',
+            'footer_linkedin' => '',
         ];
     }
 

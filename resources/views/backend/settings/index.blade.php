@@ -76,7 +76,7 @@
                                 <div class="mb-6">
                                     <label class="form-label fw-semibold" for="site_name">Nama Aplikasi <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-solid" id="site_name"
-                                        name="site_name" value="{{ $value('site_name', 'StarterTemp') }}" required
+                                        name="site_name" value="{{ $value('site_name', config('app.name')) }}" required
                                         maxlength="60" />
                                     <div class="form-text">Dipakai di judul halaman, navbar, footer, dan meta tag.</div>
                                 </div>
@@ -262,10 +262,10 @@
                                     <label class="form-label fw-semibold" for="site_theme_color">Theme Color</label>
                                     <div class="d-flex align-items-center gap-3">
                                         <input type="color" class="form-control form-control-color"
-                                            id="site_theme_color_picker" value="{{ $value('site_theme_color', '#4f46e5') }}"
+                                            id="site_theme_color_picker" value="{{ $value('site_theme_color', '#0f766e') }}"
                                             aria-label="Pilih theme color" />
                                         <input type="text" class="form-control form-control-solid" id="site_theme_color"
-                                            name="site_theme_color" value="{{ $value('site_theme_color', '#4f46e5') }}"
+                                            name="site_theme_color" value="{{ $value('site_theme_color', '#0f766e') }}"
                                             pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" />
                                     </div>
                                     <div class="form-text">Warna bar browser di perangkat mobile.</div>

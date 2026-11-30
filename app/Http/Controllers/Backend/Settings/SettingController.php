@@ -71,8 +71,8 @@ class SettingController extends Controller
             'footer_linkedin' => ['nullable', 'url', 'max:200'],
 
             // --- Uploads ---
-            'site_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg,webp', 'max:2048'],
-            'site_favicon' => ['nullable', 'file', 'mimes:png,ico,svg', 'max:512'],
+            'site_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'site_favicon' => ['nullable', 'file', 'mimes:png,ico', 'max:512'],
             'site_og_image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
@@ -152,7 +152,8 @@ class SettingController extends Controller
             mkdir($directory, 0755, true);
         }
 
-        $filename = $prefix . '-' . time() . '.' . Str::lower($file->getClientOriginalExtension());
+        // Ekstensi dari isi file (bukan nama dari klien) dan nama acak, agar file tidak bisa ditebak/dieksekusi.
+        $filename = $prefix . '-' . Str::lower(Str::random(16)) . '.' . ($file->guessExtension() ?: 'png');
         $file->move($directory, $filename);
 
         $previous = Setting::get($key);

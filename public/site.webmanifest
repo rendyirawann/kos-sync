@@ -1,0 +1,16 @@
+{
+    "name": "Kos Sync",
+    "short_name": "Kos Sync",
+    "description": "Cari dan sewa kamar kos dengan mudah. Lihat kamar tersedia, fasilitas, dan harga, lalu ajukan sewa dengan konfirmasi via WhatsApp dan email.",
+    "start_url": "/",
+    "scope": "/",
+    "lang": "id",
+    "display": "standalone",
+    "theme_color": "#0f766e",
+    "background_color": "#ffffff",
+    "icons": [
+        { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    ]
+}

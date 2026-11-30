@@ -18,8 +18,8 @@ return new class extends Migration
 
         // Seed default settings
         $defaults = [
-            ['key' => 'site_logo', 'value' => 'base-logo.png'],
-            ['key' => 'site_name', 'value' => 'StarterTemp'],
+            ['key' => 'site_logo', 'value' => ''],
+            ['key' => 'site_name', 'value' => config('app.name', 'Kos Sync')],
             ['key' => 'site_font', 'value' => 'Plus Jakarta Sans'],
 
             ['key' => 'social_google_enabled', 'value' => '0'],
