@@ -28,7 +28,7 @@ class SuperAdminSeeder extends Seeder
 
         if (User::query()->where('email', $email)->exists()) {
             User::query()->where('email', $email)->first()?->assignRole($role);
-            $this->command?->info('Superadmin sudah ada: '.$email);
+            $this->command->info('Superadmin sudah ada: '.$email);
 
             return;
         }
@@ -47,10 +47,10 @@ class SuperAdminSeeder extends Seeder
         $user->forceFill(['email_verified_at' => now()])->save();
         $user->assignRole($role);
 
-        $this->command?->info('Superadmin dibuat: '.$email);
+        $this->command->info('Superadmin dibuat: '.$email);
 
         if ($configured === '') {
-            $this->command?->warn('Password acak (simpan & segera ganti): '.$password);
+            $this->command->warn('Password acak (simpan & segera ganti): '.$password);
         }
     }
 }

@@ -84,13 +84,10 @@ class SocialLoginController extends Controller
                 'last_login' => now(),
             ]);
 
-            // Assign default role
-            if (method_exists($user, 'assignRole')) {
-                // Assign first available role or 'user' role
-                $defaultRole = \Spatie\Permission\Models\Role::first();
-                if ($defaultRole) {
-                    $user->assignRole($defaultRole);
-                }
+            // Assign first available role as the default role.
+            $defaultRole = \Spatie\Permission\Models\Role::first();
+            if ($defaultRole) {
+                $user->assignRole($defaultRole);
             }
         }
 
@@ -137,9 +134,10 @@ class SocialLoginController extends Controller
      */
     private function generateUniqueUsername($socialUser): string
     {
+        // ?: (bukan ??) agar nickname/slug kosong juga jatuh ke pilihan berikutnya.
         $base = $socialUser->getNickname()
-            ?? Str::slug(explode('@', $socialUser->getEmail())[0])
-            ?? 'user';
+            ?: Str::slug(explode('@', (string) $socialUser->getEmail())[0])
+            ?: 'user';
 
         $username = Str::slug($base);
         $counter = 1;

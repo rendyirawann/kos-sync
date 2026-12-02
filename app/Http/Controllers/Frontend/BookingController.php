@@ -25,7 +25,7 @@ class BookingController extends Controller
 
         $property->load(['roomTypes' => fn ($q) => $q->with('availableRooms')->withCount(['availableRooms as available_rooms_count'])]);
 
-        $selectedRoomId = (int) old('room_id', $request->integer('kamar'));
+        $selectedRoomId = (int) old('room_id', (string) $request->integer('kamar'));
 
         return view('frontend.booking', [
             'property' => $property,

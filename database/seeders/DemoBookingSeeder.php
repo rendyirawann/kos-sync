@@ -23,11 +23,12 @@ class DemoBookingSeeder extends Seeder
     public function run(): void
     {
         if (Booking::query()->exists()) {
-            $this->command?->info('Pemesanan sudah ada, demo pemesanan dilewati.');
+            $this->command->info('Pemesanan sudah ada, demo pemesanan dilewati.');
 
             return;
         }
 
+        /** @var list<array{0: string, 1: string, 2: BookingStatus, 3: RoomStatus|null, 4: bool, 5: \Illuminate\Support\Carbon}> $samples */
         $samples = [
             // [kode kamar, nama, status booking, status kamar, bayar?, mulai sewa]
             ['K-01', 'Rizky Maulana', BookingStatus::Active, RoomStatus::Occupied, true, now()->subMonthsNoOverflow(2)->subDays(5)],
@@ -78,7 +79,7 @@ class DemoBookingSeeder extends Seeder
                 ]);
             }
 
-            if ($roomStatus !== null) {
+            if ($roomStatus instanceof RoomStatus) {
                 $room->update(['status' => $roomStatus]);
             }
         }
@@ -94,6 +95,6 @@ class DemoBookingSeeder extends Seeder
         Invoice::query()->whereHas('booking', fn ($q) => $q->where('customer_name', 'Nadia Putri'))->get()
             ->each(fn (Invoice $invoice) => $invoice->update(['status' => InvoiceStatus::Paid, 'paid_at' => now()->subDay(), 'paid_via' => 'Transfer Bank']));
 
-        $this->command?->info('Contoh pemesanan & tagihan dibuat.');
+        $this->command->info('Contoh pemesanan & tagihan dibuat.');
     }
 }

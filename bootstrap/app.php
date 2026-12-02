@@ -60,7 +60,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only trust a reverse proxy when one is actually configured —
         // trusting "*" without a proxy would let a client spoof its own IP
         // through X-Forwarded-For and defeat the rate limiter.
-        if ($proxies = env('TRUSTED_PROXIES')) {
+        // env() di sini disengaja: callback ini berjalan sebelum config dimuat.
+        if ($proxies = env('TRUSTED_PROXIES')) { // @phpstan-ignore larastan.noEnvCallsOutsideOfConfig
             $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
         }
     })

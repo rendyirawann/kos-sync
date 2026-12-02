@@ -18,7 +18,7 @@ class KosDemoSeeder extends Seeder
     public function run(RoomTypeService $roomTypes): void
     {
         if (Property::query()->exists()) {
-            $this->command?->info('Data kos sudah ada, demo dilewati.');
+            $this->command->info('Data kos sudah ada, demo dilewati.');
 
             return;
         }
@@ -105,6 +105,6 @@ class KosDemoSeeder extends Seeder
         $kosB->rooms()->where('code', 'K-02')->update(['status' => RoomStatus::Occupied]);
         $kosA->rooms()->where('code', 'A-04')->update(['status' => RoomStatus::Maintenance]);
 
-        $this->command?->info('Data contoh Kos Melati & Kos Kenanga dibuat.');
+        $this->command->info('Data contoh Kos Melati & Kos Kenanga dibuat.');
     }
 }

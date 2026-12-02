@@ -68,7 +68,7 @@ class Property extends Model
     {
         // Slug dibuat otomatis dan dijamin unik supaya URL publik stabil.
         static::saving(function (Property $property): void {
-            if ($property->slug === null || $property->slug === '') {
+            if (blank($property->slug)) {
                 $property->slug = static::uniqueSlug($property->name, $property->id);
             }
         });

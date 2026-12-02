@@ -110,7 +110,7 @@ class AppServiceProvider extends ServiceProvider
             'login' => Str::mask((string) ($e->credentials['email'] ?? $e->credentials['username'] ?? ''), '*', 3),
         ] + $context()));
         Event::listen(Lockout::class, fn () => Log::channel('security')->warning('Login dikunci sementara (throttle)', $context()));
-        Event::listen(Logout::class, fn (Logout $e) => Log::channel('security')->info('Logout', ['user_id' => $e->user?->getAuthIdentifier()] + $context()));
+        Event::listen(Logout::class, fn (Logout $e) => Log::channel('security')->info('Logout', ['user_id' => $e->user->getAuthIdentifier()] + $context()));
         Event::listen(PasswordReset::class, fn (PasswordReset $e) => Log::channel('security')->notice('Password direset', ['user_id' => $e->user->getAuthIdentifier()] + $context()));
     }
 

@@ -39,14 +39,14 @@ class OwnerBookingAlert extends Notification implements ShouldQueue
     {
         $booking = $this->booking->loadMissing(['property', 'roomType', 'room']);
 
-        if ($this->event === 'invoice_payment' && $this->payment) {
+        if ($this->event === 'invoice_payment' && $this->payment?->invoice !== null) {
             $invoice = $this->payment->invoice;
 
             return (new MailMessage)
-                ->subject('Bukti bayar tagihan bulanan ['.($invoice?->number ?? $booking->code).']')
+                ->subject('Bukti bayar tagihan bulanan ['.$invoice->number.']')
                 ->greeting('Ada bukti bayar tagihan bulanan')
                 ->line('Penghuni: '.$booking->customer_name.' — Kamar '.$booking->room->code.' ('.$booking->property->name.')')
-                ->line('Periode: '.($invoice?->periodLabel() ?? '-').' · Tagihan '.Money::idr($invoice?->amount ?? 0))
+                ->line('Periode: '.$invoice->periodLabel().' · Tagihan '.Money::idr($invoice->amount))
                 ->line('Dibayar: '.Money::idr($this->payment->amount).' via '.$this->payment->payment_method.' a.n. '.$this->payment->payer_name)
                 ->action('Verifikasi Pembayaran', route('invoices.index', ['status' => 'payment_review']));
         }

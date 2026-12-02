@@ -153,7 +153,7 @@ class ActivityRecorder
     public static function sanitize(array $data): array
     {
         foreach ($data as $key => $value) {
-            if (is_string($key) && in_array($key, self::REDACTED, true)) {
+            if (in_array($key, self::REDACTED, true)) {
                 $data[$key] = '••••••••';
 
                 continue;
