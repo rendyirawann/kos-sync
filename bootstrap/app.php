@@ -3,6 +3,17 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Support\ErrorMessage;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -54,6 +65,65 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Never leak stack traces or SQL through an XHR response.
-        $exceptions->dontReport([]);
+        // Link pesanan/tagihan yang kedaluwarsa atau diubah → 403 yang menjelaskan jalan keluarnya.
+        $exceptions->render(function (InvalidSignatureException $e, Request $request) {
+            $message = 'Link tidak valid atau sudah kedaluwarsa. Buka menu "Cek Pesanan" untuk mendapatkan link baru.';
+
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => $message], 403)
+                : response()->view('errors.403', ['exception' => new HttpException(403, $message)], 403);
+        });
+
+        // Respon JSON seragam {status, message, errors?} untuk request AJAX/JSON & api/*.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            $status = match (true) {
+                $e instanceof ValidationException => 422,
+                $e instanceof AuthenticationException => 401,
+                $e instanceof AuthorizationException => 403,
+                $e instanceof ModelNotFoundException => 404,
+                $e instanceof TokenMismatchException => 419,
+                $e instanceof HttpExceptionInterface => $e->getStatusCode(),
+                default => 500,
+            };
+
+            // Akses ditolak dicatat ke log keamanan (web maupun JSON).
+            if ($status === 403) {
+                Log::channel('security')->notice('Akses ditolak (403)', [
+                    'user_id' => $request->user()?->getAuthIdentifier(),
+                    'path' => $request->path(),
+                    'ip' => $request->ip(),
+                ]);
+            }
+
+            if (! $request->expectsJson() && ! $request->is('api/*')) {
+                return null; // web → view resources/views/errors/{kode}.blade.php
+            }
+
+            $defaults = [
+                401 => 'Anda perlu masuk terlebih dahulu.',
+                403 => 'Anda tidak memiliki akses untuk tindakan ini.',
+                404 => 'Data atau halaman tidak ditemukan.',
+                405 => 'Metode permintaan tidak diizinkan.',
+                413 => 'Ukuran file terlalu besar.',
+                419 => 'Sesi Anda telah kedaluwarsa. Silakan muat ulang halaman dan coba lagi.',
+                422 => 'Data yang dikirim tidak valid.',
+                429 => 'Terlalu banyak permintaan. Coba lagi sebentar lagi.',
+            ];
+
+            $payload = [
+                'status' => 'error',
+                // Pesan exception hanya untuk 4xx; 5xx selalu generik (tanpa detail teknis).
+                'message' => $status >= 500
+                    ? 'Terjadi kesalahan pada server. Silakan coba lagi.'
+                    : ($status === 422 ? $defaults[422] : ErrorMessage::for($e, $defaults[$status] ?? 'Permintaan tidak dapat diproses.')),
+            ];
+
+            if ($e instanceof ValidationException) {
+                $payload['errors'] = $e->errors();
+            }
+
+            $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
+
+            return response()->json($payload, $status, $headers);
+        });
     })->create();
