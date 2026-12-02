@@ -10,11 +10,12 @@
       noindex (bool) → paksa noindex, nofollow (auth, admin, error)
 --}}
 @php
-    $pageTitle = trim($__env->yieldContent('title'));
+    // @section('x', 'teks') sudah di-escape Blade; decode dulu agar tidak ter-escape dua kali.
+    $pageTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $fullTitle = $pageTitle !== ''
         ? Str::limit($pageTitle, 55 - mb_strlen($brand['name']), '…') . ' | ' . $brand['name']
         : $brand['name'] . ' — ' . $brand['tagline'];
-    $metaDescription = Str::limit(trim($__env->yieldContent('meta_description')) ?: $brand['description'], 155, '…');
+    $metaDescription = Str::limit(html_entity_decode(trim($__env->yieldContent('meta_description')), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?: $brand['description'], 155, '…');
     $ogImage = trim($__env->yieldContent('og_image')) ?: $brand['og_image_url'];
     $ogType = trim($__env->yieldContent('og_type')) ?: 'website';
     // Canonical tanpa query string (utm_*, fbclid, dsb.).

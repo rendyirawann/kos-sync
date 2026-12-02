@@ -90,10 +90,10 @@ class SecurityHeaders
 
         if (app()->environment('local')) {
             // Vite dev server (npm run dev) beserta HMR websocket-nya.
-            $vite = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://[::1]:5173'];
+            $vite = ['http://localhost:5173', 'http://127.0.0.1:5173'];
             $script = array_merge($script, $vite);
             $style = array_merge($style, $vite);
-            $connect = array_merge($connect, $vite, ['ws://localhost:5173', 'ws://127.0.0.1:5173', 'ws://[::1]:5173']);
+            $connect = array_merge($connect, $vite, ['ws://localhost:5173', 'ws://127.0.0.1:5173']);
         }
 
         $directives = [

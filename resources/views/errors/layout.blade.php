@@ -16,7 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#0f766e" />
-    <title>@yield('title') | {{ $appName }}</title>
+    <title>{{ html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES | ENT_HTML5, 'UTF-8') }} | {{ $appName }}</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48" />
     <style>
         :root { --brand: #0f766e; --brand-2: #14b8a6; --ink: #0f172a; --muted: #64748b; --bg: #f8fafc; --card: #ffffff; --line: #e2e8f0; }

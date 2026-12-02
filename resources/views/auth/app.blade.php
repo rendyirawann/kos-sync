@@ -37,6 +37,12 @@
             --auth-bg-dark: url('{{ asset('assets/media/auth/bg11-dark.jpg') }}');
         }
 
+        /* Kanvas animasi latar (Vanta) bisa 1px lebih lebar dari viewport → cegah scroll horizontal. */
+        html,
+        body.auth-body {
+            overflow-x: hidden;
+        }
+
         body,
         .auth-card,
         .auth-story {
