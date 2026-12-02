@@ -7,7 +7,15 @@ use App\Models\RoomType;
 use App\Support\Brand;
 use App\View\Composers\NotificationComposer;
 use App\View\Composers\OwnerNavComposer;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -33,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureUrls();
         $this->configureAuthorization();
         $this->configurePasswordPolicy();
+        $this->configureSecurityLogging();
         $this->configureRateLimiting();
         $this->shareBranding();
     }
@@ -81,12 +90,28 @@ class AppServiceProvider extends ServiceProvider
     private function configurePasswordPolicy(): void
     {
         Password::defaults(function () {
-            $rule = Password::min(8)->letters()->numbers();
+            $rule = Password::min(8)->letters()->mixedCase()->numbers();
 
-            return $this->app->isProduction()
-                ? $rule->mixedCase()->uncompromised()
-                : $rule;
+            // Cek kebocoran (haveibeenpwned) hanya di production agar dev/test tetap offline.
+            return $this->app->isProduction() ? $rule->uncompromised() : $rule;
         });
+    }
+
+    /**
+     * Catat event keamanan ke channel "security" (retensi 30 hari).
+     * Yang dicatat hanya identitas minimal — tidak pernah password/token.
+     */
+    private function configureSecurityLogging(): void
+    {
+        $context = fn (): array => ['ip' => request()->ip(), 'ua' => substr((string) request()->userAgent(), 0, 120)];
+
+        Event::listen(Login::class, fn (Login $e) => Log::channel('security')->info('Login berhasil', ['user_id' => $e->user->getAuthIdentifier()] + $context()));
+        Event::listen(Failed::class, fn (Failed $e) => Log::channel('security')->warning('Login gagal', [
+            'login' => Str::mask((string) ($e->credentials['email'] ?? $e->credentials['username'] ?? ''), '*', 3),
+        ] + $context()));
+        Event::listen(Lockout::class, fn () => Log::channel('security')->warning('Login dikunci sementara (throttle)', $context()));
+        Event::listen(Logout::class, fn (Logout $e) => Log::channel('security')->info('Logout', ['user_id' => $e->user?->getAuthIdentifier()] + $context()));
+        Event::listen(PasswordReset::class, fn (PasswordReset $e) => Log::channel('security')->notice('Password direset', ['user_id' => $e->user->getAuthIdentifier()] + $context()));
     }
 
     /**

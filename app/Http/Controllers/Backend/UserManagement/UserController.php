@@ -262,7 +262,7 @@ class UserController extends Controller implements HasMiddleware
             'no_wa'    => 'required|string|max:20|min:10|unique:users,no_wa',
             'email'    => 'required|string|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'avatar'   => 'nullable|mimes:jpg,png,svg|max:2048',
+            'avatar'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'roles'    => 'required',
         ], [
             'name.required'    => 'Nama Lengkap wajib diisi',
@@ -287,7 +287,7 @@ class UserController extends Controller implements HasMiddleware
             'password.min'       => 'Kata Sandi minimal 8 karakter',
             'password.confirmed' => 'Kata Sandi tidak sama',
 
-            'avatar.mimes' => 'Avatar harus format .jpg .png .svg',
+            'avatar.mimes' => 'Avatar harus format JPG, PNG, atau WEBP.',
             'avatar.max'   => 'Ukuran file Avatar maksimal 2 MB',
 
             'roles.required' => 'Role wajib diisi',
@@ -310,7 +310,7 @@ class UserController extends Controller implements HasMiddleware
             // ===============================
             if ($request->hasFile('avatar')) {
                 $file      = $request->file('avatar');
-                $extension = $file->getClientOriginalExtension();
+                $extension = $file->guessExtension() ?: 'jpg'; // dari isi file, bukan nama kiriman klien
 
                 $filename = 'avatar-' . $data->id . '-' . time() . '.' . $extension;
 
@@ -614,7 +614,7 @@ class UserController extends Controller implements HasMiddleware
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $id,
             'password' => 'confirmed',
-            'avatar' => 'nullable|mimes:jpg,png,svg|max:2048',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'roles' => 'required',
             // 'skpd_id' => 'required',
         ], [
@@ -624,7 +624,7 @@ class UserController extends Controller implements HasMiddleware
             'email.email' => 'Format Email tidak valid',
             'email.unique' => 'Email sudah terdaftar',
             'password.confirmed' => 'Kata Sandi tidak sama',
-            'avatar.mimes' => 'Avatar harus format .jpg .png .svg',
+            'avatar.mimes' => 'Avatar harus format JPG, PNG, atau WEBP.',
             'avatar.max' => 'Ukuran file Avatar maksimal 2 MB',
             'roles.required' => 'Role wajib diisi',
             // 'skpd_id.required' => 'Skpd wajib diisi',
@@ -649,7 +649,7 @@ class UserController extends Controller implements HasMiddleware
                 }
 
                 $file = $request->file('avatar');
-                $extension = $file->getClientOriginalExtension();
+                $extension = $file->guessExtension() ?: 'jpg'; // dari isi file, bukan nama kiriman klien
 
                 // Nama file aman & standar
                 $filename = 'avatar-' . $data->id . '-' . time() . '.' . $extension;

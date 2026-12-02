@@ -42,7 +42,7 @@ class ProtectAgainstSpam
         ]);
 
         return $request->expectsJson()
-            ? response()->json(['status' => 'error', 'message' => 'Permintaan tidak dapat diproses.'], 422)
+            ? response()->json(['status' => 'error', 'message' => 'Permintaan tidak dapat diproses. Tunggu beberapa detik lalu coba lagi.'], 422)
             : back()->withInput($request->except(['password', 'password_confirmation', self::HONEYPOT_FIELD, self::TIMESTAMP_FIELD]));
     }
 

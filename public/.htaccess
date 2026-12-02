@@ -1,3 +1,22 @@
+# Tanpa directory listing di semua kondisi.
+Options -Indexes
+
+# Tolak akses ke berkas tersembunyi (.env, .git, .htaccess) kecuali .well-known.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+</IfModule>
+
+# Jangan sajikan berkas sensitif bila document root salah arah.
+<FilesMatch "(^\.env|composer\.(json|lock)|package(-lock)?\.json|artisan|\.log)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

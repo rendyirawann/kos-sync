@@ -7,81 +7,108 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Applies a pragmatic set of browser security headers.
+ * Header keamanan untuk semua respon (halaman, JSON, halaman error).
  *
- * The policy is deliberately permissive enough for the Metronic theme
- * (inline scripts/styles, Google Fonts, CDN plugins, Reverb websockets)
- * while still closing off clickjacking, MIME sniffing, referrer leakage
- * and cross-origin form hijacking.
+ * Prinsip: header lengkap (target grade A) tetapi kebijakan cukup longgar
+ * agar tema Metronic, inline script, Google Fonts, CDN, Alpine (butuh
+ * 'unsafe-eval') dan websocket Reverb tetap berjalan. Keamanan utama tetap
+ * di sisi server: validasi, otorisasi, CSRF.
+ *
+ * Sengaja TIDAK memasang COEP/COOP/CORP ketat karena sering memblokir CDN,
+ * gambar eksternal, dan popup login sosial.
  */
 class SecurityHeaders
 {
+    /** Domain eksternal yang memang dipakai project (hasil scan view & JS). */
+    private const SCRIPT_HOSTS = ['https://cdn.jsdelivr.net', 'https://challenges.cloudflare.com'];
+
+    private const STYLE_HOSTS = ['https://fonts.googleapis.com', 'https://cdn.jsdelivr.net'];
+
+    private const FONT_HOSTS = ['https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'];
+
+    private const FRAME_HOSTS = ['https://challenges.cloudflare.com', 'https://www.google.com', 'https://maps.google.com', 'https://www.youtube.com'];
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
+        $headers = $response->headers;
 
-        $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
-        $response->headers->set('Cross-Origin-Resource-Policy', 'same-site');
-        $response->headers->set(
-            'Permissions-Policy',
-            'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), '
-            . 'geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()'
-        );
+        $headers->set('X-Content-Type-Options', 'nosniff');
+        $headers->set('X-Frame-Options', 'SAMEORIGIN');
+        $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $headers->set('X-Permitted-Cross-Domain-Policies', 'none');
+        // Hanya fitur yang jelas tidak dipakai; kamera/mikrofon/lokasi/fullscreen tidak dimatikan.
+        $headers->set('Permissions-Policy', 'payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), interest-cohort=()');
 
-        // Hide server fingerprints where PHP lets us.
-        $response->headers->remove('X-Powered-By');
-        $response->headers->remove('Server');
+        $headers->remove('X-Powered-By');
+        $headers->remove('Server');
 
-        if ($request->secure() && config('security.hsts', false)) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        if ($request->isSecure() && config('security.hsts', false)) {
+            $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        if (config('security.csp.enabled', true) && $this->isHtml($response)) {
-            $header = config('security.csp.report_only', false)
-                ? 'Content-Security-Policy-Report-Only'
-                : 'Content-Security-Policy';
-
-            $response->headers->set($header, $this->policy());
+        if (config('security.csp.enabled', true)) {
+            $name = config('security.csp.report_only', false) ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+            $headers->set($name, $this->policy());
         }
 
-        // Never let a browser or proxy cache an authenticated page.
-        if ($request->user() !== null && $this->isHtml($response)) {
-            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-            $response->headers->set('Pragma', 'no-cache');
+        if ($this->shouldNoIndex($request, $response)) {
+            $headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        // Halaman yang dibuka saat login tidak boleh disimpan cache browser/proxy.
+        if ($request->user() !== null && str_contains((string) $headers->get('Content-Type', 'text/html'), 'text/html')) {
+            $headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            $headers->set('Pragma', 'no-cache');
         }
 
         return $response;
     }
 
-    private function isHtml(Response $response): bool
+    /** Area privat, halaman error, dan seluruh situs non-production tidak diindeks. */
+    private function shouldNoIndex(Request $request, Response $response): bool
     {
-        return str_contains((string) $response->headers->get('Content-Type', 'text/html'), 'text/html');
+        if (! app()->isProduction() || $response->getStatusCode() >= 400) {
+            return true;
+        }
+
+        foreach ((array) config('seo.private_paths', []) as $path) {
+            if ($request->is(ltrim($path, '/'), ltrim($path, '/') . '/*')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function policy(): string
     {
-        $extra = array_filter(array_map('trim', (array) config('security.csp.extra_hosts', [])));
-        $hosts = $extra === [] ? '' : ' ' . implode(' ', $extra);
+        $extra = array_values(array_filter(array_map('trim', (array) config('security.csp.extra_hosts', []))));
+        $connect = array_merge(["'self'"], $this->reverbOrigins(), $extra);
+        $script = array_merge(["'self'", "'unsafe-inline'", "'unsafe-eval'"], self::SCRIPT_HOSTS, $extra);
+        $style = array_merge(["'self'", "'unsafe-inline'"], self::STYLE_HOSTS, ['https:']);
+
+        if (app()->environment('local')) {
+            // Vite dev server (npm run dev) beserta HMR websocket-nya.
+            $vite = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://[::1]:5173'];
+            $script = array_merge($script, $vite);
+            $style = array_merge($style, $vite);
+            $connect = array_merge($connect, $vite, ['ws://localhost:5173', 'ws://127.0.0.1:5173', 'ws://[::1]:5173']);
+        }
 
         $directives = [
             "default-src 'self'",
-            // Metronic ships inline bootstrapping code and some plugins eval templates.
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com" . $hosts,
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com" . $hosts,
-            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
-            // Avatars, generated branding, data: sprites and blob: canvas exports.
-            "img-src 'self' data: blob: https:",
-            "media-src 'self' data: blob:",
-            // Same-origin XHR plus the Reverb websocket.
-            "connect-src 'self' ws: wss: https:" . $hosts,
-            "worker-src 'self' blob:",
-            "frame-src 'self'",
+            'script-src ' . implode(' ', array_unique($script)),
+            'style-src ' . implode(' ', array_unique($style)),
+            'img-src \'self\' data: blob: https:',
+            'font-src ' . implode(' ', array_unique(array_merge(["'self'", 'data:'], self::FONT_HOSTS, ['https:']))),
+            'connect-src ' . implode(' ', array_unique($connect)),
+            'media-src \'self\' data: blob: https:',
+            'worker-src \'self\' blob:',
+            'frame-src ' . implode(' ', array_merge(["'self'"], self::FRAME_HOSTS)),
             "frame-ancestors 'self'",
-            "form-action 'self'",
             "base-uri 'self'",
+            "form-action 'self'",
             "object-src 'none'",
         ];
 
@@ -90,5 +117,24 @@ class SecurityHeaders
         }
 
         return implode('; ', $directives);
+    }
+
+    /**
+     * Origin websocket Reverb dari konfigurasi (bukan wildcard ws:/wss:).
+     *
+     * @return list<string>
+     */
+    private function reverbOrigins(): array
+    {
+        $host = (string) config('broadcasting.connections.reverb.options.host', '');
+
+        if ($host === '') {
+            return [];
+        }
+
+        $port = (string) config('broadcasting.connections.reverb.options.port', '');
+        $suffix = $port !== '' && ! in_array($port, ['80', '443'], true) ? ':' . $port : '';
+
+        return ["ws://{$host}{$suffix}", "wss://{$host}{$suffix}", "http://{$host}{$suffix}", "https://{$host}{$suffix}"];
     }
 }

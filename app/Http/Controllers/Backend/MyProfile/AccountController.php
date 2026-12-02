@@ -107,7 +107,7 @@ class AccountController extends Controller
             }
 
             $file = $request->file('avatar');
-            $extension = $file->getClientOriginalExtension();
+            $extension = $file->guessExtension() ?: 'jpg'; // dari isi file, bukan nama kiriman klien
 
             // Nama file aman & standar
             $filename = 'avatar-'.$user->id.'-'.time().'.'.$extension;

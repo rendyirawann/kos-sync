@@ -209,6 +209,22 @@
     <script src="{{ asset('assets/js/app-shell.js') }}"></script>
 
     <script>
+        // CSRF untuk semua request jQuery AJAX + penanganan sesi kedaluwarsa (419).
+        if (window.jQuery) {
+            jQuery.ajaxSetup({ headers: { 'X-CSRF-TOKEN': jQuery('meta[name="csrf-token"]').attr('content') } });
+            jQuery(document).ajaxError(function (event, xhr) {
+                if (xhr.status !== 419) {
+                    return;
+                }
+                var reload = function () { window.location.reload(); };
+                if (window.Swal) {
+                    Swal.fire({ icon: 'warning', title: 'Sesi kedaluwarsa', text: 'Sesi Anda telah kedaluwarsa. Silakan muat ulang halaman dan coba lagi.', confirmButtonText: 'Muat ulang' }).then(reload);
+                } else if (window.confirm('Sesi Anda telah kedaluwarsa. Muat ulang halaman sekarang?')) {
+                    reload();
+                }
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             if (window.toastr) {
                 toastr.options = {
