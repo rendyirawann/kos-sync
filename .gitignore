@@ -22,3 +22,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Claude Code: file lokal per-developer (izin, preferensi) tidak di-commit.
+# CLAUDE.md, .ai/, .claude/skills/, .claude/settings.json dan .mcp.json DI-commit.
+.claude/settings.local.json
+/storage/framework/cache/phpstan

@@ -1,0 +1,29 @@
+{
+    "agents": [
+        "claude_code",
+        "cursor"
+    ],
+    "cloud": true,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "deploying-to-cloud",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "socialite-development",
+        "echo-development",
+        "tailwindcss-development",
+        "code-standards",
+        "deployment",
+        "laravel-feature",
+        "project-setup",
+        "security-review",
+        "seo-page",
+        "testing",
+        "ui-and-branding",
+        "validation-and-errors"
+    ]
+}
