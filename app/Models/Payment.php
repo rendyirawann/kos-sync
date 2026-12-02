@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $booking_id
+ * @property int|null $invoice_id
  * @property string $payer_name
  * @property string $payment_method
  * @property int $amount
@@ -37,6 +38,7 @@ class Payment extends Model
 
     protected $fillable = [
         'booking_id',
+        'invoice_id',
         'payer_name',
         'payment_method',
         'amount',
@@ -65,6 +67,12 @@ class Payment extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    /** @return BelongsTo<Invoice, $this> */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
     }
 
     /** @return BelongsTo<User, $this> */

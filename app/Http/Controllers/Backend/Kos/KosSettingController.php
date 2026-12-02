@@ -20,7 +20,7 @@ class KosSettingController extends Controller
     {
         Gate::authorize('kos.manage');
 
-        return view('backend.kos.settings', ['settings' => KosSettings::all()]);
+        return view('owner.settings', ['settings' => KosSettings::all()]);
     }
 
     public function update(UpdateKosSettingsRequest $request): RedirectResponse

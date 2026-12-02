@@ -24,6 +24,20 @@ return [
     // Skema pembayaran awal: "first_month" (bulan pertama + deposit) atau "full" (seluruh durasi + deposit).
     'payment_scheme' => env('KOS_PAYMENT_SCHEME', 'first_month'),
 
+    /*
+    | Tagihan bulanan & pengingat otomatis (untuk penghuni aktif).
+    | Tagihan dibuat N hari sebelum jatuh tempo; pengingat dikirim pada
+    | H-x yang tercantum, lalu berkala saat terlambat.
+    */
+    'invoice_lookahead_days' => (int) env('KOS_INVOICE_LOOKAHEAD_DAYS', 7),
+    'reminder_days_before' => env('KOS_REMINDER_DAYS_BEFORE', '3,1,0'),
+    'overdue_reminder_every_days' => (int) env('KOS_OVERDUE_REMINDER_EVERY_DAYS', 2),
+    'overdue_max_reminders' => (int) env('KOS_OVERDUE_MAX_REMINDERS', 5),
+    'owner_daily_digest' => (bool) env('KOS_OWNER_DAILY_DIGEST', true),
+
+    // Kirim WhatsApp otomatis lewat gateway (butuh token; lihat config/services.php "fonnte").
+    'wa_gateway' => env('KOS_WA_GATEWAY', 'none'),
+
     // Batas waktu pembayaran setelah pemilik mengonfirmasi (jam).
     'payment_deadline_hours' => (int) env('KOS_PAYMENT_DEADLINE_HOURS', 24),
 

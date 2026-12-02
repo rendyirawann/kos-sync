@@ -44,6 +44,13 @@ return [
         'scheme' => env('REVERB_SCHEME', 'https'),
     ],
 
+    // Gateway WhatsApp Fonnte (opsional) untuk pengingat tagihan otomatis.
+    // Aktifkan dengan KOS_WA_GATEWAY=fonnte + FONNTE_TOKEN dari dashboard fonnte.com.
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'endpoint' => env('FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
+    ],
+
     // Cloudflare Turnstile (anti-bot) untuk form publik. Nonaktif selama key kosong.
     'turnstile' => [
         'enabled' => env('TURNSTILE_ENABLED', false),

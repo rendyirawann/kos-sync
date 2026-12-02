@@ -2,41 +2,32 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../views/frontend/**/*.blade.php';
+@source '../views/owner/**/*.blade.php';
 @source '../views/components/frontend/**/*.blade.php';
+@source '../views/components/owner/**/*.blade.php';
 @source '../views/components/facility-icon.blade.php';
-@source '../../config/kos.php';
+@source '../views/components/honeypot.blade.php';
+@source '../../app/Enums/*.php';
 @source '../js/frontend.js';
 
 /*
- * Brand Kos Sync — violet (utama), navy (latar gelap), teal (aksen).
- * brand-600 (#5b4ff5) di atas putih: kontras 5.4:1 (WCAG AA).
+ * Brand Kos Sync — teal (utama) + amber (aksen), mengikuti desain KosKita.
+ * brand-600 (#0d9488) dengan teks putih tebal & brand-700 (#0f766e) lolos WCAG AA.
  */
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-    --color-brand-50: #f3f1ff;
-    --color-brand-100: #e9e5ff;
-    --color-brand-200: #d4ccff;
-    --color-brand-300: #b4a7ff;
-    --color-brand-400: #8f7dff;
-    --color-brand-500: #7461fb;
-    --color-brand-600: #5b4ff5;
-    --color-brand-700: #4a3ddb;
-    --color-brand-800: #3c32b0;
-    --color-brand-900: #2f2a85;
-    --color-brand-950: #1b1850;
-
-    --color-navy-800: #1c1a4f;
-    --color-navy-900: #13113d;
-    --color-navy-950: #0b0a26;
-
-    --color-accent-50: #f0fdfa;
-    --color-accent-100: #ccfbf1;
-    --color-accent-300: #5eead4;
-    --color-accent-400: #2dd4bf;
-    --color-accent-500: #14b8a6;
-    --color-accent-600: #0d9488;
-    --color-accent-700: #0f766e;
+    --color-brand-50: #f0fdfa;
+    --color-brand-100: #ccfbf1;
+    --color-brand-200: #99f6e4;
+    --color-brand-300: #5eead4;
+    --color-brand-400: #2dd4bf;
+    --color-brand-500: #14b8a6;
+    --color-brand-600: #0d9488;
+    --color-brand-700: #0f766e;
+    --color-brand-800: #115e59;
+    --color-brand-900: #134e4a;
+    --color-brand-950: #042f2e;
 }
 
 @layer base {
@@ -46,7 +37,8 @@
     }
 
     body {
-        @apply bg-[#f7f7fc] text-slate-800 antialiased;
+        background-color: #f8fafc;
+        @apply text-slate-900 antialiased;
     }
 
     [x-cloak] {
@@ -55,6 +47,24 @@
 
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+    }
+
+    [data-lucide] {
+        display: inline-block;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -71,45 +81,92 @@
     }
 }
 
+@utility no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 @layer components {
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60;
     }
 
     .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 bg-linear-to-r from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-600/25 hover:from-brand-600 hover:to-brand-800;
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60
+            bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700;
+    }
+
+    .btn-light {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60
+            bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700;
+    }
+
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60
+            border border-slate-200 bg-white text-slate-700 hover:border-brand-500 hover:text-brand-700;
+    }
+
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60
+            border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100;
     }
 
     .btn-whatsapp {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 bg-[#1da851] text-white shadow-sm hover:bg-[#178a43];
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60
+            border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100;
     }
 
-    .btn-ghost {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700;
+    .btn-whatsapp-solid {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60
+            bg-[#1da851] text-white shadow-sm hover:bg-[#178a43];
     }
 
     .card {
-        @apply rounded-2xl border border-slate-200/70 bg-white shadow-[0_8px_30px_-12px_rgba(30,27,90,.18)];
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm;
     }
 
     .form-label {
-        @apply mb-1.5 block text-sm font-semibold text-slate-700;
+        @apply mb-1.5 block text-xs font-bold text-slate-700;
     }
 
     .form-input {
-        @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-xs
-            placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none;
+        @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400
+            focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
     }
 
     .form-input.is-invalid {
-        @apply border-rose-500 focus:border-rose-500 focus:ring-rose-200;
+        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/20;
     }
 
     .form-error {
-        @apply mt-1.5 text-sm text-rose-600;
+        @apply mt-1 text-xs font-medium text-rose-600;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold;
     }
 
     .chip {
-        @apply inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700;
+        @apply inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600;
+    }
+
+    .toast-enter {
+        animation: slide-in-right 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+}
+
+@keyframes slide-in-right {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
     }
 }

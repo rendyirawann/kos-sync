@@ -26,7 +26,7 @@ class PropertyController extends Controller
     {
         Gate::authorize('viewAny', Property::class);
 
-        return view('backend.kos.properties.index', [
+        return view('owner.properties.index', [
             'properties' => Property::query()
                 ->with('images')
                 ->withListingStats()
@@ -42,7 +42,7 @@ class PropertyController extends Controller
     {
         Gate::authorize('create', Property::class);
 
-        return view('backend.kos.properties.form', $this->formData(new Property(['is_published' => true, 'gender_type' => PropertyGender::Mixed])));
+        return view('owner.properties.form', $this->formData(new Property(['is_published' => true, 'gender_type' => PropertyGender::Mixed])));
     }
 
     public function store(StorePropertyRequest $request): RedirectResponse
@@ -70,7 +70,7 @@ class PropertyController extends Controller
             'rooms' => fn ($q) => $q->with(['roomType', 'currentBooking'])->orderBy('code'),
         ]);
 
-        return view('backend.kos.properties.show', ['property' => $property]);
+        return view('owner.properties.show', ['property' => $property]);
     }
 
     public function edit(Property $property): View
@@ -78,7 +78,7 @@ class PropertyController extends Controller
         Gate::authorize('update', $property);
         $property->load(['images', 'facilities']);
 
-        return view('backend.kos.properties.form', $this->formData($property));
+        return view('owner.properties.form', $this->formData($property));
     }
 
     public function update(UpdatePropertyRequest $request, Property $property): RedirectResponse

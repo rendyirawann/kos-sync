@@ -1,9 +1,15 @@
 @extends('frontend.layout')
 
+@php
+    $minPrice = $property->roomTypes->min('price_monthly');
+    $location = collect([$property->district, $property->city])->filter()->implode(', ');
+    $photos = $property->images;
+@endphp
+
 @section('title', $property->name . ' — ' . $property->city)
-@section('meta_description', Str::limit(($property->tagline ? $property->tagline . '. ' : '') . $availableTotal . ' kamar tersedia mulai ' . \App\Support\Money::idr($property->roomTypes->min('price_monthly')) . '/bulan di ' . $property->fullAddress() . '.', 155))
-@if ($property->images->isNotEmpty())
-    @section('og_image', $property->images->first()->url)
+@section('meta_description', Str::limit(($property->tagline ? $property->tagline . '. ' : '') . $availableTotal . ' kamar tersedia mulai ' . \App\Support\Money::idr($minPrice) . '/bulan di ' . $property->fullAddress() . '.', 155))
+@if ($photos->isNotEmpty())
+    @section('og_image', $photos->first()->url)
 @endif
 
 @push('head')
@@ -14,214 +20,199 @@
             'name' => $property->name,
             'description' => $property->tagline ?: Str::limit((string) $property->description, 200),
             'url' => route('kos.show', $property->slug),
-            'address' => [
-                '@type' => 'PostalAddress',
-                'streetAddress' => $property->address,
-                'addressLocality' => $property->city,
-                'addressCountry' => 'ID',
-            ],
-            'priceRange' => \App\Support\Money::idr($property->roomTypes->min('price_monthly')) . ' – ' . \App\Support\Money::idr($property->roomTypes->max('price_monthly')) . ' / bulan',
+            'address' => ['@type' => 'PostalAddress', 'streetAddress' => $property->address, 'addressLocality' => $property->city, 'addressCountry' => 'ID'],
+            'priceRange' => \App\Support\Money::idr($minPrice) . ' – ' . \App\Support\Money::idr($property->roomTypes->max('price_monthly')) . ' / bulan',
             'amenityFeature' => $property->facilities->map(fn ($f) => ['@type' => 'LocationFeatureSpecification', 'name' => $f->name, 'value' => true])->values()->all(),
         ];
-        if ($property->images->isNotEmpty()) {
-            $ld['image'] = $property->images->pluck('url')->all();
+        if ($photos->isNotEmpty()) {
+            $ld['image'] = $photos->pluck('url')->all();
         }
     @endphp
     <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')
-    {{-- Header kos --}}
-    <section class="bg-navy-950 pb-28 pt-8 text-white">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <nav aria-label="Breadcrumb" class="text-xs text-slate-400">
-                <ol class="flex items-center gap-2">
-                    <li><a href="{{ route('home') }}" class="hover:text-white">Beranda</a></li>
-                    <li aria-hidden="true">/</li>
-                    <li><a href="{{ route('home') }}#kos" class="hover:text-white">Daftar Kos</a></li>
-                    <li aria-hidden="true">/</li>
-                    <li class="text-slate-200" aria-current="page">{{ $property->name }}</li>
-                </ol>
-            </nav>
-            <div class="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="rounded-full bg-brand-600/30 px-3 py-1 text-xs font-bold text-brand-200 ring-1 ring-brand-400/30">{{ $property->gender_type->label() }}</span>
-                        <span @class([
-                            'rounded-full px-3 py-1 text-xs font-bold',
-                            'bg-accent-400/15 text-accent-300 ring-1 ring-accent-400/30' => $availableTotal > 0,
-                            'bg-white/10 text-slate-300' => $availableTotal === 0,
-                        ])>{{ $availableTotal > 0 ? $availableTotal . ' kamar tersedia' : 'Kamar penuh' }}</span>
-                    </div>
-                    <h1 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $property->name }}</h1>
-                    @if ($property->tagline)
-                        <p class="mt-2 text-slate-300">{{ $property->tagline }}</p>
-                    @endif
-                    <p class="mt-3 flex items-start gap-1.5 text-sm text-slate-400">
-                        <svg class="mt-0.5 size-4 shrink-0 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
-                        {{ $property->fullAddress() }}
-                        @if ($property->maps_url)
-                            · <a href="{{ $property->maps_url }}" target="_blank" rel="noopener nofollow" class="font-semibold text-brand-300 hover:text-white">Buka di Maps</a>
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-4 text-xs text-slate-500">
+            <ol class="flex items-center gap-1.5">
+                <li><a href="{{ route('home') }}" class="hover:text-brand-700">Beranda</a></li>
+                <li aria-hidden="true"><i data-lucide="chevron-right" class="size-3"></i></li>
+                <li class="font-semibold text-slate-700" aria-current="page">{{ $property->name }}</li>
+            </ol>
+        </nav>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                {{-- ===== Kiri: foto & detail ===== --}}
+                <div class="min-w-0 border-b border-slate-200/80 p-5 sm:p-6 lg:col-span-7 lg:border-b-0 lg:border-r">
+                    <div class="relative mb-5 aspect-[16/10] overflow-hidden rounded-xl bg-slate-100" x-data="gallery({{ max(1, $photos->count()) }})">
+                        @forelse ($photos as $i => $photo)
+                            <div x-show="index === {{ $i }}" @if ($i > 0) x-cloak @endif class="absolute inset-0">
+                                <x-frontend.photo :src="$photo->url" :alt="$photo->caption ?: 'Foto ' . $property->name . ' ' . ($i + 1)" :eager="$i === 0" width="1280" height="800" />
+                            </div>
+                        @empty
+                            <x-frontend.photo :alt="'Ilustrasi ' . $property->name" :seed="$property->id" />
+                        @endforelse
+                        @if ($photos->count() > 1)
+                            <button type="button" @click="prev" class="absolute left-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-md hover:bg-white" aria-label="Foto sebelumnya"><i data-lucide="chevron-left" class="size-5"></i></button>
+                            <button type="button" @click="next" class="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-md hover:bg-white" aria-label="Foto berikutnya"><i data-lucide="chevron-right" class="size-5"></i></button>
                         @endif
+                        <span class="absolute bottom-3 left-3 rounded-lg bg-slate-900/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                            {{ $property->gender_type->label() }} • {{ $availableTotal > 0 ? $availableTotal . ' kamar tersedia' : 'Penuh' }}
+                        </span>
+                    </div>
+
+                    <div class="mb-2 flex items-start justify-between gap-3">
+                        <h1 class="text-xl font-extrabold text-slate-900 sm:text-2xl">{{ $property->name }}</h1>
+                        <button type="button" x-data
+                            @click="$store.favorites.toggle(@js(['slug' => $property->slug, 'name' => $property->name, 'location' => $location, 'price' => (int) $minPrice, 'url' => route('kos.show', $property->slug)]))"
+                            class="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600">
+                            <svg viewBox="0 0 24 24" class="size-4" stroke-width="2" aria-hidden="true" :class="$store.favorites.has(@js($property->slug)) ? 'fill-rose-500 stroke-rose-500' : 'fill-none stroke-current'"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
+                            <span x-text="$store.favorites.has(@js($property->slug)) ? 'Tersimpan' : 'Simpan'">Simpan</span>
+                        </button>
+                    </div>
+                    <p class="mb-1 flex items-center gap-1.5 text-sm text-slate-500">
+                        <i data-lucide="map-pin" class="size-4 text-brand-600"></i> {{ $property->fullAddress() }}
                     </p>
-                </div>
-                <div class="text-left md:text-right">
-                    <p class="text-xs text-slate-400">Mulai dari</p>
-                    <p class="text-3xl font-extrabold">{{ \App\Support\Money::idr($property->roomTypes->min('price_monthly')) }}<span class="text-base font-semibold text-slate-400">/bulan</span></p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="mx-auto -mt-20 grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8">
-        <div class="min-w-0 space-y-8">
-            {{-- Galeri --}}
-            @php $photos = $property->images; @endphp
-            <div class="overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-slate-200/70" x-data="gallery({{ max(1, $photos->count()) }})">
-                <div class="relative aspect-[16/9]">
-                    @forelse ($photos as $i => $photo)
-                        <div x-show="index === {{ $i }}" @if ($i > 0) x-cloak @endif class="absolute inset-0">
-                            <x-frontend.photo :src="$photo->url" :alt="$photo->caption ?: 'Foto ' . $property->name . ' ' . ($i + 1)" :eager="$i === 0" width="1280" height="720" />
-                        </div>
-                    @empty
-                        <x-frontend.photo :alt="'Ilustrasi ' . $property->name" :seed="$property->id" />
-                    @endforelse
-                    @if ($photos->count() > 1)
-                        <button type="button" @click="prev" class="absolute left-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow hover:bg-white" aria-label="Foto sebelumnya">‹</button>
-                        <button type="button" @click="next" class="absolute right-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow hover:bg-white" aria-label="Foto berikutnya">›</button>
-                        <p class="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white"><span x-text="index + 1"></span>/{{ $photos->count() }}</p>
+                    @if ($property->tagline)
+                        <p class="mb-4 text-xs font-medium text-brand-700">{{ $property->tagline }}</p>
                     @endif
-                </div>
-            </div>
+                    @if ($property->maps_url)
+                        <a href="{{ $property->maps_url }}" target="_blank" rel="noopener nofollow" class="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700">
+                            <i data-lucide="external-link" class="size-3.5"></i> Buka di Google Maps
+                        </a>
+                    @endif
 
-            {{-- Tentang --}}
-            @if ($property->description || $property->facilities->isNotEmpty())
-                <section class="card p-6 sm:p-8" aria-labelledby="tentang-kos">
-                    <h2 id="tentang-kos" class="text-xl font-extrabold text-slate-900">Tentang {{ $property->name }}</h2>
                     @if ($property->description)
-                        <div class="mt-3 space-y-2 text-sm leading-relaxed text-slate-600">
+                        <div class="mb-5 space-y-2 text-sm leading-relaxed text-slate-600">
                             @foreach (preg_split('/\R+/', $property->description) as $paragraph)
                                 <p>{{ $paragraph }}</p>
                             @endforeach
                         </div>
                     @endif
+
                     @if ($property->facilities->isNotEmpty())
-                        <h3 class="mt-6 text-sm font-bold uppercase tracking-wider text-slate-500">Fasilitas bersama</h3>
-                        <ul class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                            @foreach ($property->facilities as $facility)
-                                <li class="flex items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700">
-                                    <span class="flex size-8 items-center justify-center rounded-lg bg-brand-100 text-brand-700"><x-facility-icon :name="$facility->icon" /></span>
-                                    {{ $facility->name }}
-                                </li>
-                            @endforeach
-                        </ul>
+                        <div class="mb-6">
+                            <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">Fasilitas Umum</h2>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach ($property->facilities as $facility)
+                                    <span class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                                        <x-facility-icon :name="$facility->icon" class="size-3.5 text-brand-600" /> {{ $facility->name }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
                     @endif
-                </section>
-            @endif
 
-            {{-- Tipe kamar --}}
-            <section aria-labelledby="pilih-kamar" id="kamar" class="scroll-mt-24">
-                <h2 id="pilih-kamar" class="text-2xl font-extrabold text-slate-900">Pilih Tipe &amp; Nomor Kamar</h2>
-                <p class="mt-1 text-sm text-slate-600">Klik nomor kamar yang masih tersedia untuk langsung mengajukan sewa.</p>
-
-                <div class="mt-5 space-y-5">
-                    @forelse ($property->roomTypes as $type)
-                        <article class="card overflow-hidden">
-                            <div class="grid md:grid-cols-[260px_1fr]">
-                                <div class="relative aspect-[4/3] md:aspect-auto">
-                                    <x-frontend.photo :src="$type->coverUrl()" :alt="'Foto ' . $type->name" :seed="$type->id + 1" class="md:absolute md:inset-0" />
-                                </div>
-                                <div class="p-5 sm:p-6">
-                                    <div class="flex flex-wrap items-start justify-between gap-3">
+                    {{-- Tipe & nomor kamar --}}
+                    <div id="kamar" class="mb-6 scroll-mt-24">
+                        <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Tipe &amp; Nomor Kamar</h2>
+                        <div class="space-y-3">
+                            @forelse ($property->roomTypes as $type)
+                                <article class="rounded-xl border border-slate-200/80 p-4">
+                                    <div class="flex flex-wrap items-start justify-between gap-2">
                                         <div>
-                                            <h3 class="text-lg font-extrabold text-slate-900">{{ $type->name }}</h3>
-                                            <p class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
-                                                @if ($type->size)<span>📐 {{ $type->size }}</span>@endif
-                                                <span>👤 Maks. {{ $type->capacity }} orang</span>
-                                                <span>{{ $type->rooms_count }} kamar total</span>
+                                            <h3 class="text-base font-extrabold text-slate-900">{{ $type->name }}</h3>
+                                            <p class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-slate-500">
+                                                @if ($type->size)<span class="inline-flex items-center gap-1"><i data-lucide="ruler" class="size-3.5"></i>{{ $type->size }}</span>@endif
+                                                <span class="inline-flex items-center gap-1"><i data-lucide="users" class="size-3.5"></i>Maks. {{ $type->capacity }} orang</span>
+                                                <span class="inline-flex items-center gap-1"><i data-lucide="door-open" class="size-3.5"></i>{{ $type->rooms_count }} kamar</span>
                                             </p>
                                         </div>
-                                        <div class="text-right">
-                                            <p class="text-xl font-extrabold text-brand-700">{{ \App\Support\Money::idr($type->price_monthly) }}<span class="text-xs font-semibold text-slate-500">/bln</span></p>
-                                            @if ($type->deposit > 0)
-                                                <p class="text-xs text-slate-500">Deposit {{ \App\Support\Money::idr($type->deposit) }}</p>
-                                            @endif
-                                        </div>
+                                        <p class="text-right">
+                                            <span class="text-base font-extrabold text-brand-700">{{ \App\Support\Money::idr($type->price_monthly) }}</span><span class="text-xs text-slate-500">/bln</span>
+                                            @if ($type->deposit > 0)<span class="block text-[11px] text-slate-500">Deposit {{ \App\Support\Money::idr($type->deposit) }}</span>@endif
+                                        </p>
                                     </div>
-
                                     @if ($type->description)
-                                        <p class="mt-3 text-sm text-slate-600">{{ $type->description }}</p>
+                                        <p class="mt-2 text-xs text-slate-600">{{ $type->description }}</p>
                                     @endif
-
                                     @if ($type->facilities->isNotEmpty())
-                                        <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Fasilitas kamar">
+                                        <div class="mt-3 flex flex-wrap gap-1.5">
                                             @foreach ($type->facilities as $facility)
-                                                <li class="chip"><x-facility-icon :name="$facility->icon" class="size-3.5 text-brand-600" />{{ $facility->name }}</li>
+                                                <span class="chip"><x-facility-icon :name="$facility->icon" class="size-3 text-brand-600" />{{ $facility->name }}</span>
                                             @endforeach
-                                        </ul>
+                                        </div>
                                     @endif
-
-                                    <div class="mt-5 border-t border-slate-100 pt-4">
+                                    <div class="mt-3 border-t border-slate-100 pt-3">
                                         @if ($type->availableRooms->isEmpty())
-                                            <p class="text-sm font-semibold text-slate-500">Semua kamar tipe ini sedang terisi.
-                                                @if ($waLink)<a href="{{ $waLink }}" target="_blank" rel="noopener" class="text-brand-700 hover:underline">Tanya daftar tunggu</a>@endif
-                                            </p>
+                                            <p class="text-xs font-semibold text-slate-400">Semua kamar tipe ini sedang terisi.</p>
                                         @else
-                                            <p class="text-xs font-bold uppercase tracking-wider text-accent-700">{{ $type->available_rooms_count }} kamar tersedia — pilih nomor:</p>
-                                            <div class="mt-2.5 flex flex-wrap gap-2">
+                                            <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-600">{{ $type->available_rooms_count }} kamar tersedia — klik untuk sewa</p>
+                                            <div class="flex flex-wrap gap-2">
                                                 @foreach ($type->availableRooms as $room)
                                                     <a href="{{ route('kos.booking.create', ['property' => $property->slug, 'kamar' => $room->id]) }}"
-                                                        class="inline-flex min-w-16 items-center justify-center rounded-xl border-2 border-brand-200 bg-brand-50 px-3 py-2 text-sm font-bold text-brand-700 transition hover:border-brand-600 hover:bg-brand-600 hover:text-white"
-                                                        aria-label="Sewa kamar {{ $room->code }}">
-                                                        {{ $room->code }}
-                                                        @if ($room->price_override)
-                                                            <span class="ml-1.5 text-[10px] font-semibold opacity-80">{{ \App\Support\Money::short($room->price_override) }}</span>
-                                                        @endif
-                                                    </a>
+                                                        class="inline-flex min-w-14 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 transition hover:border-brand-600 hover:bg-brand-600 hover:text-white"
+                                                        aria-label="Sewa kamar {{ $room->code }}">{{ $room->code }}</a>
                                                 @endforeach
                                             </div>
                                         @endif
                                     </div>
-                                </div>
+                                </article>
+                            @empty
+                                <p class="text-sm text-slate-500">Tipe kamar belum ditambahkan.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    @if ($property->rules)
+                        <div class="mb-5">
+                            <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">Peraturan Kos</h2>
+                            <ul class="space-y-1.5 text-xs text-slate-600">
+                                @foreach (preg_split('/\R+/', $property->rules) as $rule)
+                                    <li class="flex items-start gap-2"><i data-lucide="shield-check" class="mt-0.5 size-4 shrink-0 text-slate-400"></i><span>{{ $rule }}</span></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
+                        <div class="flex items-center gap-3">
+                            <span class="flex size-10 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">{{ Str::upper(Str::substr($brand['owner'], 0, 1)) }}</span>
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">{{ $brand['owner'] }}</p>
+                                <p class="text-[11px] text-slate-500">Dikelola langsung oleh pemilik kos</p>
                             </div>
-                        </article>
-                    @empty
-                        <div class="card p-8 text-center text-slate-500">Tipe kamar belum ditambahkan.</div>
-                    @endforelse
+                        </div>
+                        @if ($waLink)
+                            <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn-whatsapp !px-3 !py-1.5 !text-xs"><i data-lucide="message-circle" class="size-3.5"></i> Chat</a>
+                        @endif
+                    </div>
                 </div>
-            </section>
 
-            {{-- Peraturan --}}
-            @if ($property->rules)
-                <section class="card p-6 sm:p-8" aria-labelledby="peraturan">
-                    <h2 id="peraturan" class="text-xl font-extrabold text-slate-900">Peraturan Kos</h2>
-                    <ul class="mt-4 space-y-2 text-sm text-slate-600">
-                        @foreach (preg_split('/\R+/', $property->rules) as $rule)
-                            <li class="flex gap-2.5"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-500"></span>{{ $rule }}</li>
-                        @endforeach
-                    </ul>
-                </section>
-            @endif
-        </div>
+                {{-- ===== Kanan: panel sewa ===== --}}
+                <aside class="flex flex-col justify-between bg-slate-50/70 p-5 sm:p-6 lg:col-span-5">
+                    <div class="lg:sticky lg:top-24">
+                        <p class="text-xs font-semibold text-slate-500">Harga Sewa Mulai</p>
+                        <p class="mt-0.5 flex items-baseline gap-1"><span class="text-2xl font-extrabold text-brand-700">{{ \App\Support\Money::idr($minPrice) }}</span><span class="text-sm text-slate-500">/ bulan</span></p>
 
-        {{-- Sidebar --}}
-        <aside class="lg:pt-0">
-            <div class="card sticky top-24 p-6">
-                <p class="text-sm font-semibold text-slate-500">Mulai dari</p>
-                <p class="text-3xl font-extrabold text-slate-900">{{ \App\Support\Money::idr($property->roomTypes->min('price_monthly')) }}<span class="text-sm font-semibold text-slate-500">/bulan</span></p>
-                <dl class="mt-5 space-y-2.5 border-t border-slate-100 pt-5 text-sm">
-                    <div class="flex justify-between"><dt class="text-slate-500">Tipe kamar</dt><dd class="font-semibold">{{ $property->roomTypes->count() }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-slate-500">Kamar tersedia</dt><dd class="font-semibold text-accent-700">{{ $availableTotal }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-slate-500">Peruntukan</dt><dd class="font-semibold">{{ $property->gender_type->label() }}</dd></div>
-                </dl>
-                @if ($availableTotal > 0)
-                    <a href="{{ route('kos.booking.create', $property->slug) }}" class="btn-primary mt-6 w-full">Ajukan Sewa Sekarang</a>
-                @endif
-                @if ($waLink)
-                    <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn-whatsapp mt-3 w-full"><x-frontend.wa-icon /> Tanya Pemilik via WA</a>
-                @endif
-                <p class="mt-4 text-center text-xs text-slate-500">Gratis, tanpa daftar akun. Konfirmasi via WhatsApp &amp; email.</p>
+                        <div class="mt-5 space-y-2 rounded-xl border border-slate-200/80 bg-white p-4 text-xs">
+                            @foreach ($property->roomTypes as $type)
+                                <div class="flex justify-between gap-3 text-slate-600">
+                                    <span>{{ $type->name }}</span>
+                                    <span class="font-semibold {{ $type->available_rooms_count > 0 ? 'text-emerald-600' : 'text-slate-400' }}">{{ $type->available_rooms_count > 0 ? $type->available_rooms_count . ' tersedia' : 'Penuh' }}</span>
+                                </div>
+                            @endforeach
+                            <div class="mt-2 flex items-center justify-between border-t border-slate-100 pt-2.5 text-sm">
+                                <span class="font-bold text-slate-900">Total kamar kosong</span>
+                                <span class="text-base font-extrabold text-brand-700">{{ $availableTotal }}</span>
+                            </div>
+                        </div>
+
+                        @if ($availableTotal > 0)
+                            <a href="{{ route('kos.booking.create', $property->slug) }}" class="btn-primary mt-5 w-full !py-3.5 !font-bold shadow-md">
+                                <i data-lucide="calendar-check" class="size-4"></i> Ajukan Sewa Sekarang
+                            </a>
+                        @else
+                            <p class="mt-5 rounded-xl bg-amber-50 p-3 text-center text-xs font-semibold text-amber-800">Kamar sedang penuh. Hubungi pemilik untuk daftar tunggu.</p>
+                        @endif
+                        @if ($waLink)
+                            <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn-whatsapp-solid mt-3 w-full"><i data-lucide="message-circle" class="size-4"></i> Tanya Pemilik via WhatsApp</a>
+                        @endif
+                    </div>
+                    <p class="mt-4 text-center text-[11px] text-slate-400">Gratis, tanpa daftar akun. Konfirmasi via WhatsApp &amp; email, tagihan bulanan diingatkan otomatis.</p>
+                </aside>
             </div>
-        </aside>
+        </div>
     </div>
 @endsection

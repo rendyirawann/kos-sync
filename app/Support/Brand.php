@@ -167,7 +167,7 @@ class Brand
                 self::clean(self::settings()['site_name'] ?? null) ?: config('app.name', 'App')
             )['primary'];
         } catch (\Throwable) {
-            return '#5b4ff5';
+            return '#0f766e';
         }
     }
 }

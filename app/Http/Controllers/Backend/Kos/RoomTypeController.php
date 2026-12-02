@@ -28,7 +28,7 @@ class RoomTypeController extends Controller
 
         $propertyId = $request->integer('property') ?: null;
 
-        return view('backend.kos.room_types.index', [
+        return view('owner.room_types.index', [
             'roomTypes' => RoomType::query()
                 ->with(['property', 'facilities', 'images'])
                 ->withCount(['rooms', 'availableRooms as available_rooms_count'])
@@ -44,7 +44,7 @@ class RoomTypeController extends Controller
     {
         Gate::authorize('create', RoomType::class);
 
-        return view('backend.kos.room_types.form', $this->formData(new RoomType([
+        return view('owner.room_types.form', $this->formData(new RoomType([
             'property_id' => $request->integer('property') ?: null,
             'capacity' => 1,
         ])));
@@ -77,7 +77,7 @@ class RoomTypeController extends Controller
         Gate::authorize('update', $roomType);
         $roomType->load(['images', 'facilities']);
 
-        return view('backend.kos.room_types.form', $this->formData($roomType));
+        return view('owner.room_types.form', $this->formData($roomType));
     }
 
     public function update(UpdateRoomTypeRequest $request, RoomType $roomType): RedirectResponse

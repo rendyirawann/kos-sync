@@ -14,6 +14,15 @@
         </a>
     </div>
 
+    @can('owner.access')
+        <div class="menu-item me-lg-2">
+            <a class="menu-link py-3" href="{{ route('owner.dashboard') }}">
+                <span class="menu-icon"><i class="ki-duotone ki-home-2 fs-3"><span class="path1"></span><span class="path2"></span></i></span>
+                <span class="menu-title">Kelola Kos</span>
+            </a>
+        </div>
+    @endcan
+
     @role('Superadmin|superadmin')
         <div data-kt-menu-trigger="{default: 'click', lg: 'hover'}" data-kt-menu-placement="bottom-start"
             class="menu-item menu-lg-down-accordion me-lg-2 {{ request()->is('admin/users*') || request()->is('admin/roles*') ? 'here show menu-here-bg' : '' }}">

@@ -24,6 +24,8 @@ use App\Http\Controllers\Backend\Settings\SettingController;
 use App\Http\Controllers\Backend\Kos\BookingController;
 use App\Http\Controllers\Backend\Kos\FacilityController;
 use App\Http\Controllers\Backend\Kos\ImageController;
+use App\Http\Controllers\Backend\Kos\InvoiceController;
+use App\Http\Controllers\Backend\Kos\OwnerDashboardController;
 use App\Http\Controllers\Backend\Kos\KosSettingController;
 use App\Http\Controllers\Backend\Kos\PropertyController;
 use App\Http\Controllers\Backend\Kos\RoomController;
@@ -33,6 +35,7 @@ use App\Http\Controllers\Backend\Kos\RoomTypeController;
 use App\Http\Controllers\Frontend\BookingController as PublicBookingController;
 use App\Http\Controllers\Frontend\BookingTrackingController;
 use App\Http\Controllers\Frontend\HomeController;
+use App\Http\Controllers\Frontend\InvoiceController as PublicInvoiceController;
 use App\Http\Controllers\Frontend\PropertyController as PublicPropertyController;
 use App\Http\Controllers\Frontend\SeoController;
 
@@ -67,6 +70,14 @@ Route::get('/pesanan/{booking:code}', [BookingTrackingController::class, 'show']
 Route::post('/pesanan/{booking:code}/pembayaran', [BookingTrackingController::class, 'storePayment'])
     ->middleware(['signed', 'throttle:booking', 'antispam'])
     ->name('booking.payment.store');
+
+// Tagihan bulanan penghuni (link dari pengingat email/WA, signed URL).
+Route::get('/tagihan/{invoice:number}', [PublicInvoiceController::class, 'show'])
+    ->middleware('signed')
+    ->name('invoice.show');
+Route::post('/tagihan/{invoice:number}/bayar', [PublicInvoiceController::class, 'storePayment'])
+    ->middleware(['signed', 'throttle:booking', 'antispam'])
+    ->name('invoice.payment.store');
 
 // SEO — tidak terkena rate limit umum.
 Route::get('/robots.txt', [SeoController::class, 'robots'])->withoutMiddleware('throttle:web')->name('robots');
@@ -132,6 +143,22 @@ Route::middleware(['auth', 'forbid-banned-user'])->group(function () {
     Route::get('/admin/settings', [SettingController::class, 'index'])
         ->middleware('can:view_resources')
         ->name('settings.index');
+
+    /*
+    |----------------------------------------------------------------------
+    | Panel "Kelola Kos" — ringkasan & tagihan bulanan.
+    |----------------------------------------------------------------------
+    */
+    Route::get('/admin/kos', OwnerDashboardController::class)->middleware('can:owner.access')->name('owner.dashboard');
+
+    Route::middleware('can:booking.manage')->group(function () {
+        Route::get('/admin/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::middleware('throttle:write')->group(function () {
+            Route::post('/admin/invoices/run', [InvoiceController::class, 'run'])->name('invoices.run');
+            Route::post('/admin/invoices/{invoice}/paid', [InvoiceController::class, 'markPaid'])->name('invoices.paid');
+            Route::post('/admin/invoices/{invoice}/remind', [InvoiceController::class, 'remind'])->name('invoices.remind');
+        });
+    });
 
     /*
     |----------------------------------------------------------------------

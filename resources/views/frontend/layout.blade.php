@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 
 <head>
     @include('partials.seo')
@@ -40,108 +40,74 @@
                 ],
             ],
         ];
-        $navLinks = [
-            ['Beranda', route('home'), request()->routeIs('home')],
-            ['Daftar Kos', route('home') . '#kos', request()->routeIs('kos.*')],
-            ['Cara Sewa', route('home') . '#cara-sewa', false],
-            ['FAQ', route('home') . '#faq', false],
-            ['Cek Pesanan', route('booking.lookup'), request()->routeIs('booking.*')],
-        ];
     @endphp
     <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @stack('head')
 </head>
 
-<body class="flex min-h-dvh flex-col overflow-x-clip font-sans">
+<body class="flex min-h-screen flex-col overflow-x-clip font-sans antialiased">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Lewati ke konten</a>
 
-    <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-white/5 bg-navy-950/90 text-white backdrop-blur-md">
-        <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5" aria-label="{{ $brand['name'] }} — beranda">
-                <img src="{{ $brand['logo_url'] }}" alt="{{ $brand['name'] }}" width="40" height="40" class="size-10 rounded-xl" />
-                <span class="text-lg font-extrabold tracking-tight">{{ $brand['name'] }}</span>
-            </a>
-
-            <nav class="hidden items-center gap-8 text-sm font-semibold md:flex" aria-label="Navigasi utama">
-                @foreach ($navLinks as [$label, $href, $active])
-                    <a href="{{ $href }}" @class([
-                        'relative py-2 transition hover:text-white',
-                        'text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-400' => $active,
-                        'text-slate-300' => ! $active,
-                    ])>{{ $label }}</a>
-                @endforeach
-            </nav>
-
-            <div class="flex items-center gap-2">
-                <a href="{{ route('home') }}#kos" class="btn-primary hidden !rounded-full !px-5 !py-2.5 sm:inline-flex">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" stroke-linecap="round" /></svg>
-                    Cari Kamar
-                </a>
-                <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg text-white hover:bg-white/10 md:hidden"
-                    @click="open = !open" :aria-expanded="open.toString()" aria-controls="menu-mobile" aria-label="Buka menu">
-                    <svg x-show="!open" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" /></svg>
-                    <svg x-show="open" x-cloak class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" /></svg>
-                </button>
-            </div>
-        </div>
-
-        <nav id="menu-mobile" x-show="open" x-cloak x-transition.opacity class="border-t border-white/10 bg-navy-950 md:hidden" aria-label="Navigasi seluler">
-            <div class="mx-auto grid max-w-7xl gap-1 px-4 py-3 text-sm font-semibold">
-                @foreach ($navLinks as [$label, $href])
-                    <a @click="open = false" href="{{ $href }}" class="rounded-lg px-3 py-2.5 text-slate-200 hover:bg-white/10">{{ $label }}</a>
-                @endforeach
-            </div>
-        </nav>
-    </header>
-
-    @if (session('success') || session('error'))
-        <div class="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8" role="status">
-            @if (session('success'))
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
-            @endif
-            @if (session('error'))
-                <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">{{ session('error') }}</div>
-            @endif
-        </div>
-    @endif
+    @include('frontend.partials.header', ['mode' => 'search'])
 
     <main id="konten" class="flex-1">
         @yield('content')
     </main>
 
-    <footer class="mt-24 bg-navy-950 text-slate-300">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
-            <div>
-                <img src="{{ $brand['logo_light_url'] }}" alt="{{ $brand['name'] }}" width="174" height="48" class="h-11 w-auto" loading="lazy" />
-                <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">{{ $brand['description'] }}</p>
-            </div>
-            <div>
-                <h2 class="text-sm font-bold uppercase tracking-wider text-white">Jelajahi</h2>
-                <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="{{ route('home') }}#kos" class="hover:text-white">Daftar kos &amp; kamar tersedia</a></li>
-                    <li><a href="{{ route('home') }}#cara-sewa" class="hover:text-white">Cara menyewa</a></li>
-                    <li><a href="{{ route('booking.lookup') }}" class="hover:text-white">Cek status pesanan</a></li>
-                    <li><a href="{{ route('login') }}" class="hover:text-white">Masuk panel pemilik</a></li>
-                </ul>
-            </div>
-            <div>
-                <h2 class="text-sm font-bold uppercase tracking-wider text-white">Hubungi Pemilik</h2>
-                <p class="mt-4 text-sm text-slate-400">Tanya kamar, harga, atau jadwal survei lokasi langsung ke pemilik.</p>
+    <footer class="mt-12 border-t border-slate-200/80 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <span class="font-bold text-slate-800">{{ config('app.name') }}</span>
+                <span aria-hidden="true">•</span>
+                <span>{{ $brand['tagline'] }}</span>
+                <span aria-hidden="true">•</span>
+                <a href="{{ route('booking.lookup') }}" class="hover:text-brand-700">Cek Pesanan</a>
                 @php $footerWa = \App\Support\WhatsApp::link(\App\Support\WhatsApp::ownerNumber(), 'Halo, saya ingin bertanya tentang kamar kos.'); @endphp
                 @if ($footerWa)
-                    <a href="{{ $footerWa }}" target="_blank" rel="noopener" class="btn-whatsapp mt-4 !rounded-full !py-2.5">
-                        <x-frontend.wa-icon /> Chat WhatsApp
-                    </a>
+                    <span aria-hidden="true">•</span>
+                    <a href="{{ $footerWa }}" target="_blank" rel="noopener" class="hover:text-brand-700">Hubungi Pemilik (WhatsApp)</a>
                 @endif
             </div>
-        </div>
-        <div class="border-t border-white/10">
-            <p class="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
-                &copy; {{ now()->year }} {{ config('app.name') }}. All rights reserved.
-            </p>
+            <p>&copy; {{ now()->year }} {{ config('app.name') }}. All rights reserved.</p>
         </div>
     </footer>
 
+    {{-- Modal kos tersimpan --}}
+    <div x-data x-cloak x-show="$store.favorites.open" x-transition.opacity @keydown.escape.window="$store.favorites.open = false"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="fav-title">
+        <div @click.outside="$store.favorites.open = false" class="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 p-5">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="heart" class="size-5 fill-rose-500 text-rose-500"></i>
+                    <h2 id="fav-title" class="text-lg font-bold text-slate-900">Kos Tersimpan</h2>
+                </div>
+                <button type="button" @click="$store.favorites.open = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                    <i data-lucide="x" class="size-5"></i>
+                </button>
+            </div>
+            <div class="flex-1 space-y-3 overflow-y-auto p-5">
+                <template x-if="$store.favorites.count === 0">
+                    <div class="py-8 text-center">
+                        <p class="text-sm font-semibold text-slate-700">Belum ada kos tersimpan</p>
+                        <p class="mt-1 text-xs text-slate-500">Klik ikon hati pada kartu kos untuk menyimpannya di sini.</p>
+                    </div>
+                </template>
+                <template x-for="kos in $store.favorites.items" :key="kos.slug">
+                    <div class="flex items-center gap-3 rounded-xl border border-slate-200/80 p-3 transition-colors hover:border-brand-300">
+                        <div class="flex size-14 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-lg font-extrabold text-brand-700" x-text="kos.name.charAt(0)"></div>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-bold text-slate-900" x-text="kos.name"></p>
+                            <p class="truncate text-xs text-slate-500" x-text="kos.location"></p>
+                            <p class="mt-1 text-xs font-bold text-brand-600" x-text="window.rupiah(kos.price) + ' / bulan'"></p>
+                        </div>
+                        <a :href="kos.url" class="rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100">Lihat</a>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    @include('frontend.partials.toasts')
     @stack('scripts')
 </body>
 

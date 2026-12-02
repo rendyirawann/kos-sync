@@ -33,6 +33,8 @@ use Illuminate\Validation\ValidationException;
  */
 class BookingService
 {
+    public function __construct(private readonly BillingService $billing) {}
+
     /** Karakter kode pesanan (tanpa 0/O/1/I agar tidak tertukar saat dibacakan). */
     private const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -169,6 +171,7 @@ class BookingService
                 'admin_notes' => $note ?: $booking->admin_notes,
             ]);
             $this->releaseRoom($booking);
+            $this->billing->cancelOpenInvoices($booking);
         });
 
         $this->audit($booking, 'Membatalkan pesanan', $from);
@@ -189,6 +192,7 @@ class BookingService
         DB::transaction(function () use ($booking): void {
             $booking->update(['status' => BookingStatus::Completed, 'completed_at' => now()]);
             $this->releaseRoom($booking);
+            $this->billing->cancelOpenInvoices($booking);
         });
 
         $this->audit($booking, 'Menyelesaikan masa sewa', BookingStatus::Active);
@@ -271,6 +275,9 @@ class BookingService
 
         $this->audit($booking, 'Memverifikasi pembayaran', BookingStatus::PaymentReview);
         $this->notifyCustomer($booking, 'paid');
+
+        // Tagihan bulan berikutnya langsung disiapkan bila sudah dekat jatuh tempo.
+        $this->billing->generateFor($booking->refresh());
 
         return $booking;
     }

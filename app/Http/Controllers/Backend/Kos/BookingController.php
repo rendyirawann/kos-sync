@@ -9,6 +9,7 @@ use App\Http\Requests\Kos\BookingActionRequest;
 use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Property;
+use App\Services\BillingService;
 use App\Services\BookingService;
 use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class BookingController extends Controller
 {
-    public function __construct(private readonly BookingService $service) {}
+    public function __construct(
+        private readonly BookingService $service,
+        private readonly BillingService $billing,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -36,7 +40,7 @@ class BookingController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
-        return view('backend.kos.bookings.index', [
+        return view('owner.bookings.index', [
             'bookings' => Booking::query()
                 ->with(['property:id,name', 'room:id,code', 'roomType:id,name'])
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
@@ -56,9 +60,9 @@ class BookingController extends Controller
     {
         Gate::authorize('view', $booking);
 
-        $booking->load(['property', 'room', 'roomType', 'payments.reviewer']);
+        $booking->load(['property', 'room', 'roomType', 'payments.reviewer', 'payments.invoice', 'invoices']);
 
-        return view('backend.kos.bookings.show', [
+        return view('owner.bookings.show', [
             'booking' => $booking,
             'waCustomer' => WhatsApp::ownerToCustomer($booking),
             'trackingUrl' => $booking->trackingUrl(),
@@ -88,12 +92,20 @@ class BookingController extends Controller
 
     public function verifyPayment(BookingActionRequest $request, Booking $booking, Payment $payment): RedirectResponse
     {
+        if ($payment->invoice_id !== null) {
+            return $this->run(fn () => $this->billing->verifyPayment($payment, $request->user(), $request->validated('note')), 'Pembayaran tagihan terverifikasi dan ditandai lunas.');
+        }
+
         return $this->run(fn () => $this->service->verifyPayment($payment, $request->user(), $request->validated('note')),
             'Pembayaran terverifikasi. Pesanan aktif dan kamar berstatus Terisi.');
     }
 
     public function rejectPayment(BookingActionRequest $request, Booking $booking, Payment $payment): RedirectResponse
     {
+        if ($payment->invoice_id !== null) {
+            return $this->run(fn () => $this->billing->rejectPayment($payment, $request->user(), (string) $request->validated('note')), 'Bukti tagihan ditolak. Pengingat ke penghuni tetap berjalan.');
+        }
+
         return $this->run(fn () => $this->service->rejectPayment($payment, $request->user(), (string) $request->validated('note')),
             'Bukti pembayaran ditolak. Penyewa diminta mengirim ulang.');
     }

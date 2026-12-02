@@ -25,7 +25,7 @@ class HomeController extends Controller
     {
         $properties = Property::query()
             ->published()
-            ->with(['images', 'facilities'])
+            ->with(['images', 'facilities', 'roomTypes.facilities'])
             ->withListingStats()
             ->ordered()
             ->get();

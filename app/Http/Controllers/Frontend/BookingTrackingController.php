@@ -23,7 +23,7 @@ class BookingTrackingController extends Controller
 
     public function show(Booking $booking): View
     {
-        $booking->load(['property', 'room', 'roomType', 'latestPayment']);
+        $booking->load(['property', 'room', 'roomType', 'latestPayment', 'invoices']);
 
         return view('frontend.tracking', [
             'booking' => $booking,

@@ -6,6 +6,7 @@ use App\Models\Property;
 use App\Models\RoomType;
 use App\Support\Brand;
 use App\View\Composers\NotificationComposer;
+use App\View\Composers\OwnerNavComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -71,6 +72,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function ($user, $ability) {
             return $user->hasRole(['Superadmin', 'superadmin']) ? true : null;
         });
+
+        // Panel "Kelola Kos" terbuka untuk pengelola kos atau pemesanan.
+        Gate::define('owner.access', fn ($user) => $user->can('kos.manage') || $user->can('booking.manage'));
     }
 
     /** One password policy for registration, reset and change-password. */
@@ -132,6 +136,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('backend.layout.navbar', NotificationComposer::class);
+        View::composer('owner.layout', OwnerNavComposer::class);
     }
 
     /** @return array<string,string> */

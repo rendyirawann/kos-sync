@@ -28,6 +28,11 @@ class UpdateKosSettingsRequest extends FormRequest
             'max_duration_months' => ['required', 'integer', 'gte:min_duration_months', 'max:60'],
             'hero_title' => ['required', 'string', 'max:90'],
             'hero_subtitle' => ['required', 'string', 'max:255'],
+            'invoice_lookahead_days' => ['required', 'integer', 'min:1', 'max:30'],
+            'reminder_days_before' => ['required', 'string', 'max:30', 'regex:/^\s*\d{1,2}(\s*,\s*\d{1,2})*\s*$/'],
+            'overdue_reminder_every_days' => ['required', 'integer', 'min:1', 'max:14'],
+            'overdue_max_reminders' => ['required', 'integer', 'min:0', 'max:30'],
+            'owner_daily_digest' => ['boolean'],
         ];
     }
 
@@ -44,6 +49,11 @@ class UpdateKosSettingsRequest extends FormRequest
             'max_duration_months' => 'durasi sewa maksimum',
             'hero_title' => 'judul landing page',
             'hero_subtitle' => 'subjudul landing page',
+            'invoice_lookahead_days' => 'pembuatan tagihan',
+            'reminder_days_before' => 'jadwal pengingat',
+            'overdue_reminder_every_days' => 'interval pengingat terlambat',
+            'overdue_max_reminders' => 'maksimal pengingat terlambat',
+            'owner_daily_digest' => 'ringkasan harian',
         ];
     }
 
@@ -52,6 +62,12 @@ class UpdateKosSettingsRequest extends FormRequest
     {
         return [
             'whatsapp.regex' => 'Nomor WhatsApp harus nomor seluler Indonesia, contoh 081234567890.',
+            'reminder_days_before.regex' => 'Jadwal pengingat berupa angka hari dipisah koma, contoh: 3,1,0.',
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['owner_daily_digest' => $this->boolean('owner_daily_digest')]);
     }
 }

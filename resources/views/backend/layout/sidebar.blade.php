@@ -35,6 +35,15 @@
                 </a>
             </div>
 
+            @can('owner.access')
+                <div class="menu-item">
+                    <a class="menu-link" href="{{ route('owner.dashboard') }}">
+                        <span class="menu-icon"><i class="ki-duotone ki-home-2 fs-3"><span class="path1"></span><span class="path2"></span></i></span>
+                        <span class="menu-title">Kelola Kos</span>
+                    </a>
+                </div>
+            @endcan
+
             @role('Superadmin|superadmin')
                 <div class="menu-item pt-5">
                     <div class="menu-content">

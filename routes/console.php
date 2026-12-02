@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Lepas kamar dari pesanan yang tidak dibayar sampai batas waktu.
 Schedule::command('bookings:expire')->everyFifteenMinutes()->withoutOverlapping();
+
+// Tagihan bulanan & pengingat jatuh tempo otomatis (pagi hari, WIB).
+Schedule::command('billing:run')->dailyAt('08:00')->timezone('Asia/Jakarta')->withoutOverlapping();

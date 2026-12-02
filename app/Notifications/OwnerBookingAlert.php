@@ -19,7 +19,7 @@ class OwnerBookingAlert extends Notification implements ShouldQueue
     use Queueable;
 
     /**
-     * @param  string  $event  new_booking|payment_submitted
+     * @param  string  $event  new_booking|payment_submitted|invoice_payment
      */
     public function __construct(
         public Booking $booking,
@@ -38,6 +38,19 @@ class OwnerBookingAlert extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $booking = $this->booking->loadMissing(['property', 'roomType', 'room']);
+
+        if ($this->event === 'invoice_payment' && $this->payment) {
+            $invoice = $this->payment->invoice;
+
+            return (new MailMessage)
+                ->subject('Bukti bayar tagihan bulanan [' . ($invoice?->number ?? $booking->code) . ']')
+                ->greeting('Ada bukti bayar tagihan bulanan')
+                ->line('Penghuni: ' . $booking->customer_name . ' — Kamar ' . $booking->room->code . ' (' . $booking->property->name . ')')
+                ->line('Periode: ' . ($invoice?->periodLabel() ?? '-') . ' · Tagihan ' . Money::idr($invoice?->amount ?? 0))
+                ->line('Dibayar: ' . Money::idr($this->payment->amount) . ' via ' . $this->payment->payment_method . ' a.n. ' . $this->payment->payer_name)
+                ->action('Verifikasi Pembayaran', route('invoices.index', ['status' => 'payment_review']));
+        }
+
         $isPayment = $this->event === 'payment_submitted';
 
         $mail = (new MailMessage)

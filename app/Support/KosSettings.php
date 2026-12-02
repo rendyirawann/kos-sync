@@ -21,6 +21,11 @@ class KosSettings
         'max_duration_months',
         'hero_title',
         'hero_subtitle',
+        'invoice_lookahead_days',
+        'reminder_days_before',
+        'overdue_reminder_every_days',
+        'overdue_max_reminders',
+        'owner_daily_digest',
     ];
 
     /** Ambil satu nilai pengaturan. */
@@ -29,7 +34,11 @@ class KosSettings
         $stored = self::stored()['kos_' . $key] ?? null;
 
         if ($stored !== null && $stored !== '') {
-            return is_int(config('kos.' . $key)) ? (int) $stored : $stored;
+            return match (true) {
+                is_int(config('kos.' . $key)) => (int) $stored,
+                is_bool(config('kos.' . $key)) => $stored === '1',
+                default => $stored,
+            };
         }
 
         return config('kos.' . $key);
@@ -54,7 +63,8 @@ class KosSettings
     {
         foreach (self::KEYS as $key) {
             if (array_key_exists($key, $values)) {
-                Setting::set('kos_' . $key, (string) ($values[$key] ?? ''));
+                $value = $values[$key];
+                Setting::set('kos_' . $key, is_bool($value) ? ($value ? '1' : '0') : (string) ($value ?? ''));
             }
         }
     }

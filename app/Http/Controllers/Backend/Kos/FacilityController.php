@@ -22,7 +22,7 @@ class FacilityController extends Controller
     {
         Gate::authorize('viewAny', Facility::class);
 
-        return view('backend.kos.facilities.index', [
+        return view('owner.facilities.index', [
             'facilities' => Facility::query()->withCount(['properties', 'roomTypes'])->ordered()->get(),
             'icons' => Facility::ICONS,
             'scopes' => FacilityScope::options(),
@@ -41,7 +41,7 @@ class FacilityController extends Controller
     {
         Gate::authorize('update', $facility);
 
-        return view('backend.kos.facilities.edit', [
+        return view('owner.facilities.edit', [
             'facility' => $facility,
             'icons' => Facility::ICONS,
             'scopes' => FacilityScope::options(),

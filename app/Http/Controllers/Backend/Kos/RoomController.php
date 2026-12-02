@@ -30,7 +30,7 @@ class RoomController extends Controller
             'status' => ['nullable', Rule::enum(RoomStatus::class)],
         ]);
 
-        return view('backend.kos.rooms.index', [
+        return view('owner.rooms.index', [
             'rooms' => Room::query()
                 ->with(['property', 'roomType', 'currentBooking'])
                 ->when($filters['property'] ?? null, fn ($q, $id) => $q->where('property_id', $id))
@@ -49,7 +49,7 @@ class RoomController extends Controller
     {
         Gate::authorize('create', Room::class);
 
-        return view('backend.kos.rooms.form', $this->formData(new Room([
+        return view('owner.rooms.form', $this->formData(new Room([
             'room_type_id' => $request->integer('room_type') ?: null,
             'status' => RoomStatus::Available,
         ])));
@@ -67,7 +67,7 @@ class RoomController extends Controller
     {
         Gate::authorize('update', $room);
 
-        return view('backend.kos.rooms.form', $this->formData($room));
+        return view('owner.rooms.form', $this->formData($room));
     }
 
     public function update(UpdateRoomRequest $request, Room $room): RedirectResponse

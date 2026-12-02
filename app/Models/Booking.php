@@ -120,10 +120,16 @@ class Booking extends Model
         return $this->hasMany(Payment::class)->latest();
     }
 
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->orderBy('period_start');
+    }
+
     /** @return HasOne<Payment, $this> */
     public function latestPayment(): HasOne
     {
-        return $this->hasOne(Payment::class)->latestOfMany();
+        return $this->hasOne(Payment::class)->whereNull('invoice_id')->latestOfMany();
     }
 
     /**

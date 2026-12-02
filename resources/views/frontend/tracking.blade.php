@@ -25,14 +25,14 @@
         $latest = $booking->latestPayment;
     @endphp
 
-    <section class="bg-navy-950 pb-24 pt-8 text-white">
+    <section class="border-b border-slate-200/60 bg-linear-to-b from-brand-50/90 via-white to-[#f8fafc] pb-24 pt-8">
         <div class="mx-auto max-w-4xl px-4 sm:px-6">
-            <p class="text-sm text-slate-400">Kode pesanan</p>
+            <p class="text-sm text-slate-500">Kode pesanan</p>
             <div class="mt-1 flex flex-wrap items-center gap-3">
-                <h1 class="font-mono text-3xl font-extrabold tracking-tight">{{ $booking->code }}</h1>
+                <h1 class="font-mono text-3xl font-extrabold tracking-tight text-slate-900">{{ $booking->code }}</h1>
                 <span class="rounded-full px-3 py-1 text-xs font-bold {{ $tone }}">{{ $status->label() }}</span>
             </div>
-            <p class="mt-3 max-w-2xl text-slate-300">{{ $status->customerHint() }}</p>
+            <p class="mt-3 max-w-2xl text-slate-600">{{ $status->customerHint() }}</p>
         </div>
     </section>
 
@@ -46,7 +46,7 @@
                             <span @class([
                                 'flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold',
                                 'bg-brand-600 text-white' => $i < $current || $current >= 3,
-                                'bg-accent-400 text-navy-950 ring-4 ring-accent-100' => $i === $current && $current < 3,
+                                'bg-amber-400 text-amber-950 ring-4 ring-amber-100' => $i === $current && $current < 3,
                                 'bg-slate-100 text-slate-400' => $i > $current,
                             ])>{{ $i < $current || $current >= 3 ? '✓' : $i + 1 }}</span>
                             <span @class(['text-sm', 'font-bold text-slate-900' => $i <= $current, 'text-slate-400' => $i > $current])>{{ $label }}</span>
@@ -63,7 +63,7 @@
                     <p class="font-bold text-slate-900">Percepat konfirmasi lewat WhatsApp</p>
                     <p class="mt-1 text-sm text-slate-600">Kirim ringkasan pesanan ini ke pemilik kos — pesannya sudah terisi otomatis.</p>
                 </div>
-                <a href="{{ $waBooking }}" target="_blank" rel="noopener" class="btn-whatsapp"><x-frontend.wa-icon /> Konfirmasi via WhatsApp</a>
+                <a href="{{ $waBooking }}" target="_blank" rel="noopener" class="btn-whatsapp-solid"><i data-lucide="message-circle" class="size-4"></i> Konfirmasi via WhatsApp</a>
             </div>
         @endif
 
@@ -163,7 +163,31 @@
                     <p class="font-bold text-slate-900">Beri tahu pemilik bahwa Anda sudah membayar</p>
                     <p class="mt-1 text-sm text-slate-600">Pesan berisi detail pembayaran sudah terisi otomatis.</p>
                 </div>
-                <a href="{{ $waPayment }}" target="_blank" rel="noopener" class="btn-whatsapp"><x-frontend.wa-icon /> Kirim via WhatsApp</a>
+                <a href="{{ $waPayment }}" target="_blank" rel="noopener" class="btn-whatsapp-solid"><i data-lucide="message-circle" class="size-4"></i> Kirim via WhatsApp</a>
+            </div>
+        @endif
+
+        @if ($booking->invoices->isNotEmpty())
+            <div class="card p-6 sm:p-8">
+                <h2 class="text-lg font-extrabold text-slate-900">Tagihan bulanan</h2>
+                <p class="mt-1 text-sm text-slate-500">Pengingat dikirim otomatis menjelang jatuh tempo. Klik tagihan untuk membayar.</p>
+                <ul class="mt-4 divide-y divide-slate-100">
+                    @foreach ($booking->invoices as $invoice)
+                        @php $st = $invoice->displayStatus(); @endphp
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">{{ $invoice->periodLabel() }} · {{ \App\Support\Money::idr($invoice->amount) }}</p>
+                                <p class="text-xs text-slate-500">Jatuh tempo {{ $invoice->due_date->translatedFormat('d F Y') }}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span @class(['badge', 'border-rose-200 bg-rose-50 text-rose-700' => $st['tone'] === 'rose', 'border-amber-200 bg-amber-50 text-amber-700' => $st['tone'] === 'amber', 'border-sky-200 bg-sky-50 text-sky-700' => $st['tone'] === 'sky', 'border-emerald-200 bg-emerald-50 text-emerald-700' => $st['tone'] === 'emerald', 'border-slate-200 bg-slate-100 text-slate-600' => $st['tone'] === 'slate'])>{{ $st['label'] }}</span>
+                                @if ($invoice->status->isOpen())
+                                    <a href="{{ $invoice->payUrl() }}" class="btn-primary !px-3 !py-1.5 !text-xs">Bayar</a>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 

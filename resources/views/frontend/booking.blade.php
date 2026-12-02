@@ -19,11 +19,11 @@
         $initialRoom = $selectedRoomId && isset($roomMap[(string) $selectedRoomId]) ? $selectedRoomId : null;
     @endphp
 
-    <section class="bg-navy-950 pb-24 pt-8 text-white">
+    <section class="border-b border-slate-200/60 bg-linear-to-b from-brand-50/90 via-white to-[#f8fafc] pb-24 pt-8">
         <div class="mx-auto max-w-5xl px-4 sm:px-6">
-            <a href="{{ route('kos.show', $property->slug) }}" class="text-sm text-slate-400 hover:text-white">← Kembali ke {{ $property->name }}</a>
-            <h1 class="mt-3 text-3xl font-extrabold tracking-tight">Ajukan Sewa Kamar</h1>
-            <p class="mt-2 text-slate-300">{{ $property->name }} · {{ $property->fullAddress() }}</p>
+            <a href="{{ route('kos.show', $property->slug) }}" class="text-sm text-slate-500 hover:text-brand-700">← Kembali ke {{ $property->name }}</a>
+            <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Ajukan Sewa Kamar</h1>
+            <p class="mt-2 text-slate-600">{{ $property->name }} · {{ $property->fullAddress() }}</p>
         </div>
     </section>
 
@@ -154,7 +154,7 @@
                         </dl>
                         <div class="mt-4 rounded-xl bg-brand-50 p-4">
                             <p class="text-xs font-semibold text-brand-700">{{ $paymentScheme === 'full' ? 'Dibayar di awal (seluruh durasi + deposit)' : 'Dibayar di awal (bulan pertama + deposit)' }}</p>
-                            <p class="mt-1 text-2xl font-extrabold text-brand-800" x-text="rupiah(dueNow)"></p>
+                            <p class="mt-1 text-2xl font-extrabold text-brand-700" x-text="rupiah(dueNow)"></p>
                         </div>
                         <button type="submit" class="btn-primary mt-5 w-full" :disabled="submitting">
                             <span x-show="!submitting">Kirim Pengajuan Sewa</span>
