@@ -25,7 +25,7 @@ class InvoiceController extends Controller
 
         $waOwner = WhatsApp::link(
             WhatsApp::ownerNumber($invoice->booking->property),
-            'Halo, saya ' . $invoice->booking->customer_name . ' (kamar ' . $invoice->booking->room->code . '). Saya sudah membayar tagihan ' . $invoice->number . ' periode ' . $invoice->periodLabel() . '.',
+            'Halo, saya '.$invoice->booking->customer_name.' (kamar '.$invoice->booking->room->code.'). Saya sudah membayar tagihan '.$invoice->number.' periode '.$invoice->periodLabel().'.',
         );
 
         return view('frontend.invoice', [

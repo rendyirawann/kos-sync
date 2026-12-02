@@ -58,9 +58,9 @@ class RoomController extends Controller
     public function store(StoreRoomRequest $request): RedirectResponse
     {
         $room = Room::create($request->validated());
-        ActivityRecorder::created('kamar', 'Menambah kamar ' . $room->code, $room->only(['code', 'room_type_id', 'status']), $room);
+        ActivityRecorder::created('kamar', 'Menambah kamar '.$room->code, $room->only(['code', 'room_type_id', 'status']), $room);
 
-        return redirect()->route('properties.show', $room->property_id)->with('success', 'Kamar ' . $room->code . ' ditambahkan.');
+        return redirect()->route('properties.show', $room->property_id)->with('success', 'Kamar '.$room->code.' ditambahkan.');
     }
 
     public function edit(Room $room): View
@@ -74,9 +74,9 @@ class RoomController extends Controller
     {
         $before = $room->only(['code', 'room_type_id', 'status', 'price_override', 'floor', 'notes']);
         $room->update($request->validated());
-        ActivityRecorder::updated('kamar', 'Mengubah kamar ' . $room->code, $before, $room->only(array_keys($before)), $room);
+        ActivityRecorder::updated('kamar', 'Mengubah kamar '.$room->code, $before, $room->only(array_keys($before)), $room);
 
-        return redirect()->route('properties.show', $room->property_id)->with('success', 'Kamar ' . $room->code . ' diperbarui.');
+        return redirect()->route('properties.show', $room->property_id)->with('success', 'Kamar '.$room->code.' diperbarui.');
     }
 
     /** Ubah status cepat dari tabel (mis. tandai Perbaikan / Tersedia). */
@@ -89,14 +89,14 @@ class RoomController extends Controller
 
         // Kamar yang sedang ditahan pesanan aktif hanya berubah lewat alur pemesanan.
         if ($room->currentBooking()->exists() && $new === RoomStatus::Available) {
-            return back()->with('error', 'Kamar ' . $room->code . ' masih terikat pesanan berjalan. Selesaikan/batalkan pesanannya terlebih dahulu.');
+            return back()->with('error', 'Kamar '.$room->code.' masih terikat pesanan berjalan. Selesaikan/batalkan pesanannya terlebih dahulu.');
         }
 
         $before = ['status' => $room->status->value];
         $room->update(['status' => $new]);
-        ActivityRecorder::updated('kamar', 'Mengubah status kamar ' . $room->code, $before, ['status' => $new->value], $room);
+        ActivityRecorder::updated('kamar', 'Mengubah status kamar '.$room->code, $before, ['status' => $new->value], $room);
 
-        return back()->with('success', 'Status kamar ' . $room->code . ' menjadi ' . $new->label() . '.');
+        return back()->with('success', 'Status kamar '.$room->code.' menjadi '.$new->label().'.');
     }
 
     public function destroy(Room $room): RedirectResponse
@@ -104,11 +104,11 @@ class RoomController extends Controller
         Gate::authorize('delete', $room);
 
         if ($room->bookings()->exists()) {
-            return back()->with('error', 'Kamar ' . $room->code . ' memiliki riwayat pemesanan sehingga tidak bisa dihapus. Ubah statusnya menjadi Perbaikan bila tidak disewakan.');
+            return back()->with('error', 'Kamar '.$room->code.' memiliki riwayat pemesanan sehingga tidak bisa dihapus. Ubah statusnya menjadi Perbaikan bila tidak disewakan.');
         }
 
         $room->delete();
-        ActivityRecorder::deleted('kamar', 'Menghapus kamar ' . $room->code, $room->only(['code', 'room_type_id']));
+        ActivityRecorder::deleted('kamar', 'Menghapus kamar '.$room->code, $room->only(['code', 'room_type_id']));
 
         return back()->with('success', 'Kamar dihapus.');
     }

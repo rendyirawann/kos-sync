@@ -32,9 +32,9 @@ class FacilityController extends Controller
     public function store(StoreFacilityRequest $request): RedirectResponse
     {
         $facility = Facility::create($request->validated());
-        ActivityRecorder::created('kos', 'Menambah fasilitas ' . $facility->name, $facility->only(['name', 'icon', 'scope']), $facility);
+        ActivityRecorder::created('kos', 'Menambah fasilitas '.$facility->name, $facility->only(['name', 'icon', 'scope']), $facility);
 
-        return redirect()->route('facilities.index')->with('success', 'Fasilitas "' . $facility->name . '" ditambahkan.');
+        return redirect()->route('facilities.index')->with('success', 'Fasilitas "'.$facility->name.'" ditambahkan.');
     }
 
     public function edit(Facility $facility): View
@@ -52,7 +52,7 @@ class FacilityController extends Controller
     {
         $before = $facility->only(['name', 'icon', 'scope', 'sort_order']);
         $facility->update($request->validated());
-        ActivityRecorder::updated('kos', 'Mengubah fasilitas ' . $facility->name, $before, $facility->only(array_keys($before)), $facility);
+        ActivityRecorder::updated('kos', 'Mengubah fasilitas '.$facility->name, $before, $facility->only(array_keys($before)), $facility);
 
         return redirect()->route('facilities.index')->with('success', 'Fasilitas diperbarui.');
     }
@@ -62,7 +62,7 @@ class FacilityController extends Controller
         Gate::authorize('delete', $facility);
 
         $facility->delete();
-        ActivityRecorder::deleted('kos', 'Menghapus fasilitas ' . $facility->name, $facility->only(['name', 'icon', 'scope']));
+        ActivityRecorder::deleted('kos', 'Menghapus fasilitas '.$facility->name, $facility->only(['name', 'icon', 'scope']));
 
         return redirect()->route('facilities.index')->with('success', 'Fasilitas dihapus.');
     }

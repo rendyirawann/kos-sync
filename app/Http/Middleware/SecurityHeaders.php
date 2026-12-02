@@ -73,7 +73,7 @@ class SecurityHeaders
         }
 
         foreach ((array) config('seo.private_paths', []) as $path) {
-            if ($request->is(ltrim($path, '/'), ltrim($path, '/') . '/*')) {
+            if ($request->is(ltrim($path, '/'), ltrim($path, '/').'/*')) {
                 return true;
             }
         }
@@ -98,14 +98,14 @@ class SecurityHeaders
 
         $directives = [
             "default-src 'self'",
-            'script-src ' . implode(' ', array_unique($script)),
-            'style-src ' . implode(' ', array_unique($style)),
+            'script-src '.implode(' ', array_unique($script)),
+            'style-src '.implode(' ', array_unique($style)),
             'img-src \'self\' data: blob: https:',
-            'font-src ' . implode(' ', array_unique(array_merge(["'self'", 'data:'], self::FONT_HOSTS, ['https:']))),
-            'connect-src ' . implode(' ', array_unique($connect)),
+            'font-src '.implode(' ', array_unique(array_merge(["'self'", 'data:'], self::FONT_HOSTS, ['https:']))),
+            'connect-src '.implode(' ', array_unique($connect)),
             'media-src \'self\' data: blob: https:',
             'worker-src \'self\' blob:',
-            'frame-src ' . implode(' ', array_merge(["'self'"], self::FRAME_HOSTS)),
+            'frame-src '.implode(' ', array_merge(["'self'"], self::FRAME_HOSTS)),
             "frame-ancestors 'self'",
             "base-uri 'self'",
             "form-action 'self'",
@@ -133,7 +133,7 @@ class SecurityHeaders
         }
 
         $port = (string) config('broadcasting.connections.reverb.options.port', '');
-        $suffix = $port !== '' && ! in_array($port, ['80', '443'], true) ? ':' . $port : '';
+        $suffix = $port !== '' && ! in_array($port, ['80', '443'], true) ? ':'.$port : '';
 
         return ["ws://{$host}{$suffix}", "wss://{$host}{$suffix}", "http://{$host}{$suffix}", "https://{$host}{$suffix}"];
     }

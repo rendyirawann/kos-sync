@@ -1,43 +1,37 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-// Dashboard
 use App\Http\Controllers\Backend\Dashboard\DashboardAdminController;
-
+// Dashboard
+use App\Http\Controllers\Backend\Help\LogActivityController;
 // My profile
+use App\Http\Controllers\Backend\Kos\BookingController;
+use App\Http\Controllers\Backend\Kos\FacilityController;
+use App\Http\Controllers\Backend\Kos\ImageController;
+use App\Http\Controllers\Backend\Kos\InvoiceController;
+use App\Http\Controllers\Backend\Kos\KosSettingController;
+// User management
+use App\Http\Controllers\Backend\Kos\OwnerDashboardController;
+use App\Http\Controllers\Backend\Kos\PropertyController;
+// Help / system
+use App\Http\Controllers\Backend\Kos\RoomController;
+use App\Http\Controllers\Backend\Kos\RoomTypeController;
+// Kos (admin)
 use App\Http\Controllers\Backend\MyProfile\AccountController;
 use App\Http\Controllers\Backend\MyProfile\ActivityController;
 use App\Http\Controllers\Backend\MyProfile\LoginSessionController;
 use App\Http\Controllers\Backend\MyProfile\ProfileController;
 use App\Http\Controllers\Backend\MyProfile\SecurityController;
-
-// User management
+use App\Http\Controllers\Backend\Settings\SettingController;
 use App\Http\Controllers\Backend\UserManagement\RoleController;
 use App\Http\Controllers\Backend\UserManagement\UserController;
-
-// Help / system
-use App\Http\Controllers\Backend\Help\LogActivityController;
-use App\Http\Controllers\Backend\Settings\SettingController;
-
-// Kos (admin)
-use App\Http\Controllers\Backend\Kos\BookingController;
-use App\Http\Controllers\Backend\Kos\FacilityController;
-use App\Http\Controllers\Backend\Kos\ImageController;
-use App\Http\Controllers\Backend\Kos\InvoiceController;
-use App\Http\Controllers\Backend\Kos\OwnerDashboardController;
-use App\Http\Controllers\Backend\Kos\KosSettingController;
-use App\Http\Controllers\Backend\Kos\PropertyController;
-use App\Http\Controllers\Backend\Kos\RoomController;
-use App\Http\Controllers\Backend\Kos\RoomTypeController;
-
-// Publik
 use App\Http\Controllers\Frontend\BookingController as PublicBookingController;
+// Publik
 use App\Http\Controllers\Frontend\BookingTrackingController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\InvoiceController as PublicInvoiceController;
 use App\Http\Controllers\Frontend\PropertyController as PublicPropertyController;
 use App\Http\Controllers\Frontend\SeoController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -227,4 +221,4 @@ Route::middleware(['auth', 'forbid-banned-user'])->group(function () {
     });
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

@@ -47,8 +47,8 @@ class StorePropertyRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'facilities' => ['nullable', 'array'],
             'facilities.*' => ['integer', Rule::exists('facilities', 'id')],
-            'photos' => ['nullable', 'array', 'max:' . config('kos.image_max_files')],
-            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:' . $maxKb, 'dimensions:min_width=200,min_height=200'],
+            'photos' => ['nullable', 'array', 'max:'.config('kos.image_max_files')],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:'.$maxKb, 'dimensions:min_width=200,min_height=200'],
         ];
     }
 

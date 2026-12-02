@@ -31,17 +31,17 @@ class KosSettings
     /** Ambil satu nilai pengaturan. */
     public static function get(string $key): mixed
     {
-        $stored = self::stored()['kos_' . $key] ?? null;
+        $stored = self::stored()['kos_'.$key] ?? null;
 
         if ($stored !== null && $stored !== '') {
             return match (true) {
-                is_int(config('kos.' . $key)) => (int) $stored,
-                is_bool(config('kos.' . $key)) => $stored === '1',
+                is_int(config('kos.'.$key)) => (int) $stored,
+                is_bool(config('kos.'.$key)) => $stored === '1',
                 default => $stored,
             };
         }
 
-        return config('kos.' . $key);
+        return config('kos.'.$key);
     }
 
     /**
@@ -64,7 +64,7 @@ class KosSettings
         foreach (self::KEYS as $key) {
             if (array_key_exists($key, $values)) {
                 $value = $values[$key];
-                Setting::set('kos_' . $key, is_bool($value) ? ($value ? '1' : '0') : (string) ($value ?? ''));
+                Setting::set('kos_'.$key, is_bool($value) ? ($value ? '1' : '0') : (string) ($value ?? ''));
             }
         }
     }

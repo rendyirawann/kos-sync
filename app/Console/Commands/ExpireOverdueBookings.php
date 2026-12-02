@@ -19,7 +19,7 @@ class ExpireOverdueBookings extends Command
     {
         $count = $service->expireOverdue();
 
-        $this->info($count . ' pesanan ditandai kedaluwarsa.');
+        $this->info($count.' pesanan ditandai kedaluwarsa.');
 
         return self::SUCCESS;
     }

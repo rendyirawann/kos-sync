@@ -44,8 +44,8 @@ class RoomTypeService
         });
 
         $isNew
-            ? ActivityRecorder::created('kamar', 'Menambah tipe kamar ' . $roomType->name, $roomType->only(array_keys($data)), $roomType)
-            : ActivityRecorder::updated('kamar', 'Mengubah tipe kamar ' . $roomType->name, $before, $roomType->only(array_keys($data)), $roomType);
+            ? ActivityRecorder::created('kamar', 'Menambah tipe kamar '.$roomType->name, $roomType->only(array_keys($data)), $roomType)
+            : ActivityRecorder::updated('kamar', 'Mengubah tipe kamar '.$roomType->name, $before, $roomType->only(array_keys($data)), $roomType);
 
         return $roomType;
     }
@@ -63,7 +63,7 @@ class RoomTypeService
         $number = 1;
 
         while ($created < $count && $number < 1000) {
-            $code = $prefix . str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $code = $prefix.str_pad((string) $number, 2, '0', STR_PAD_LEFT);
             $number++;
 
             if (in_array(mb_strtolower($code), $existing, true)) {
@@ -98,6 +98,6 @@ class RoomTypeService
             $roomType->delete();
         });
 
-        ActivityRecorder::deleted('kamar', 'Menghapus tipe kamar ' . $roomType->name, $roomType->only(['name', 'price_monthly']));
+        ActivityRecorder::deleted('kamar', 'Menghapus tipe kamar '.$roomType->name, $roomType->only(['name', 'price_monthly']));
     }
 }

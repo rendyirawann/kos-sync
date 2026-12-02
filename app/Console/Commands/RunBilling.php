@@ -22,11 +22,11 @@ class RunBilling extends Command
         $this->info("Tagihan baru: {$created}");
 
         if (! $this->option('no-remind')) {
-            $this->info('Pengingat terkirim: ' . $billing->sendScheduledReminders());
+            $this->info('Pengingat terkirim: '.$billing->sendScheduledReminders());
         }
 
         if (! $this->option('no-digest')) {
-            $this->info('Ringkasan pemilik: ' . ($billing->sendOwnerDigest() ? 'terkirim' : 'tidak perlu'));
+            $this->info('Ringkasan pemilik: '.($billing->sendOwnerDigest() ? 'terkirim' : 'tidak perlu'));
         }
 
         return self::SUCCESS;

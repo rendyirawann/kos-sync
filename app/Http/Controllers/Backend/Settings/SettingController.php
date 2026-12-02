@@ -126,7 +126,7 @@ class SettingController extends Controller
 
         ActivityRecorder::log(
             'pengaturan aplikasi',
-            'Membuat ulang logo & favicon dari nama aplikasi "' . $name . '"',
+            'Membuat ulang logo & favicon dari nama aplikasi "'.$name.'"',
             ['new' => $assets],
         );
 
@@ -153,11 +153,11 @@ class SettingController extends Controller
         }
 
         // Ekstensi dari isi file (bukan nama dari klien) dan nama acak, agar file tidak bisa ditebak/dieksekusi.
-        $filename = $prefix . '-' . Str::lower(Str::random(16)) . '.' . ($file->guessExtension() ?: 'png');
+        $filename = $prefix.'-'.Str::lower(Str::random(16)).'.'.($file->guessExtension() ?: 'png');
         $file->move($directory, $filename);
 
         $previous = Setting::get($key);
-        Setting::set($key, BrandingService::DIR . '/' . $filename);
+        Setting::set($key, BrandingService::DIR.'/'.$filename);
 
         $this->deleteReplaced($previous, $filename);
     }
@@ -173,10 +173,10 @@ class SettingController extends Controller
         }
 
         $protected = [
-            BrandingService::DIR . '/logo-mark.svg',
-            BrandingService::DIR . '/logo-full.svg',
-            BrandingService::DIR . '/favicon.ico',
-            BrandingService::DIR . '/og-image.png',
+            BrandingService::DIR.'/logo-mark.svg',
+            BrandingService::DIR.'/logo-full.svg',
+            BrandingService::DIR.'/favicon.ico',
+            BrandingService::DIR.'/og-image.png',
         ];
 
         if (in_array($previous, $protected, true) || str_ends_with($previous, $justUploaded)) {

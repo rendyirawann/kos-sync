@@ -32,12 +32,12 @@ class OwnerBillingDigest extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Ringkasan tagihan kos hari ini — ' . now()->translatedFormat('d F Y'))
+            ->subject('Ringkasan tagihan kos hari ini — '.now()->translatedFormat('d F Y'))
             ->greeting('Ringkasan tagihan hari ini')
             ->line('Pengingat ke penghuni sudah dikirim otomatis, Anda tidak perlu menagih satu per satu.')
-            ->line('• Jatuh tempo hari ini: **' . $this->dueToday . ' tagihan**')
-            ->line('• Terlambat: **' . $this->overdue . ' tagihan** (' . Money::idr($this->overdueAmount) . ')')
-            ->line('• Bukti bayar menunggu verifikasi: **' . $this->review . '**')
+            ->line('• Jatuh tempo hari ini: **'.$this->dueToday.' tagihan**')
+            ->line('• Terlambat: **'.$this->overdue.' tagihan** ('.Money::idr($this->overdueAmount).')')
+            ->line('• Bukti bayar menunggu verifikasi: **'.$this->review.'**')
             ->action('Buka Tagihan & Pembayaran', route('invoices.index'));
     }
 }

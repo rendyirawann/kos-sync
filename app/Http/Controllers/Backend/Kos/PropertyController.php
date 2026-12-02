@@ -55,7 +55,7 @@ class PropertyController extends Controller
         );
 
         return redirect()->route('properties.show', $property)
-            ->with('success', 'Kos "' . $property->name . '" berhasil dibuat. Lanjutkan dengan menambah tipe kamar.');
+            ->with('success', 'Kos "'.$property->name.'" berhasil dibuat. Lanjutkan dengan menambah tipe kamar.');
     }
 
     /** Ringkasan kos: tipe kamar, unit kamar dan galeri. */

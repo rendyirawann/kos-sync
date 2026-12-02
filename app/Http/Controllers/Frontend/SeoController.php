@@ -20,7 +20,7 @@ class SeoController extends Controller
             $lines[] = 'Allow: /';
 
             foreach (config('seo.private_paths') as $path) {
-                $lines[] = 'Disallow: ' . $path;
+                $lines[] = 'Disallow: '.$path;
             }
         } else {
             // Lingkungan local/staging tidak boleh terindeks sama sekali.
@@ -28,9 +28,9 @@ class SeoController extends Controller
         }
 
         $lines[] = '';
-        $lines[] = 'Sitemap: ' . route('sitemap');
+        $lines[] = 'Sitemap: '.route('sitemap');
 
-        return response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     public function sitemap(): Response

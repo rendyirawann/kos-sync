@@ -206,16 +206,16 @@ class BillingService
         $booking = $invoice->booking;
         $days = $invoice->daysUntilDue();
         $when = match (true) {
-            $days > 0 => 'akan jatuh tempo dalam ' . $days . ' hari (' . $invoice->due_date->translatedFormat('d F Y') . ')',
-            $days === 0 => 'jatuh tempo HARI INI (' . $invoice->due_date->translatedFormat('d F Y') . ')',
-            default => 'sudah lewat jatuh tempo ' . abs($days) . ' hari (' . $invoice->due_date->translatedFormat('d F Y') . ')',
+            $days > 0 => 'akan jatuh tempo dalam '.$days.' hari ('.$invoice->due_date->translatedFormat('d F Y').')',
+            $days === 0 => 'jatuh tempo HARI INI ('.$invoice->due_date->translatedFormat('d F Y').')',
+            default => 'sudah lewat jatuh tempo '.abs($days).' hari ('.$invoice->due_date->translatedFormat('d F Y').')',
         };
 
         return implode("\n", [
-            'Halo ' . $booking->customer_name . ',',
+            'Halo '.$booking->customer_name.',',
             '',
-            'Ini pengingat otomatis dari ' . $booking->property->name . '.',
-            'Tagihan sewa kamar ' . $booking->room->code . ' periode *' . $invoice->periodLabel() . '* sebesar *' . Money::idr($invoice->amount) . '* ' . $when . '.',
+            'Ini pengingat otomatis dari '.$booking->property->name.'.',
+            'Tagihan sewa kamar '.$booking->room->code.' periode *'.$invoice->periodLabel().'* sebesar *'.Money::idr($invoice->amount).'* '.$when.'.',
             '',
             (string) KosSettings::get('payment_instructions'),
             '',
@@ -244,7 +244,7 @@ class BillingService
             'notes' => $note ?: $invoice->notes,
         ]);
 
-        ActivityRecorder::updated('tagihan', 'Menandai lunas tagihan ' . $invoice->number, ['status' => 'unpaid'], ['status' => 'paid', 'paid_via' => $via], $invoice);
+        ActivityRecorder::updated('tagihan', 'Menandai lunas tagihan '.$invoice->number, ['status' => 'unpaid'], ['status' => 'paid', 'paid_via' => $via], $invoice);
 
         return $invoice;
     }
@@ -265,8 +265,8 @@ class BillingService
         }
 
         $path = $proof?->storeAs(
-            'payments/' . $invoice->booking_id . '/tagihan',
-            Str::lower(Str::random(40)) . '.' . ($proof->guessExtension() ?: 'jpg'),
+            'payments/'.$invoice->booking_id.'/tagihan',
+            Str::lower(Str::random(40)).'.'.($proof->guessExtension() ?: 'jpg'),
             Payment::PROOF_DISK,
         );
 
@@ -321,7 +321,7 @@ class BillingService
             $invoice->update(['status' => InvoiceStatus::Paid, 'paid_at' => now(), 'paid_via' => $payment->payment_method]);
         });
 
-        ActivityRecorder::updated('tagihan', 'Memverifikasi pembayaran tagihan ' . $invoice->number, ['status' => 'payment_review'], ['status' => 'paid'], $invoice);
+        ActivityRecorder::updated('tagihan', 'Memverifikasi pembayaran tagihan '.$invoice->number, ['status' => 'payment_review'], ['status' => 'paid'], $invoice);
 
         return $invoice;
     }
@@ -344,7 +344,7 @@ class BillingService
             $invoice->update(['status' => InvoiceStatus::Unpaid]);
         });
 
-        ActivityRecorder::updated('tagihan', 'Menolak bukti tagihan ' . $invoice->number, ['status' => 'payment_review'], ['status' => 'unpaid', 'note' => $note], $invoice);
+        ActivityRecorder::updated('tagihan', 'Menolak bukti tagihan '.$invoice->number, ['status' => 'payment_review'], ['status' => 'unpaid', 'note' => $note], $invoice);
 
         return $invoice;
     }
@@ -379,7 +379,7 @@ class BillingService
     private function generateNumber(CarbonInterface $period): string
     {
         do {
-            $number = 'INV-' . $period->format('ym') . '-' . Str::upper(Str::random(5));
+            $number = 'INV-'.$period->format('ym').'-'.Str::upper(Str::random(5));
         } while (Invoice::query()->where('number', $number)->exists());
 
         return $number;

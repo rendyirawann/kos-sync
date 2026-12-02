@@ -46,12 +46,12 @@ class StoreBookingRequest extends FormRequest
             'customer_occupation' => ['nullable', 'string', 'max:100'],
             'start_date' => [
                 'required', 'date_format:Y-m-d', 'after_or_equal:today',
-                'before_or_equal:' . now()->addDays((int) config('kos.max_start_days_ahead'))->toDateString(),
+                'before_or_equal:'.now()->addDays((int) config('kos.max_start_days_ahead'))->toDateString(),
             ],
             'duration_months' => [
                 'required', 'integer',
-                'min:' . (int) KosSettings::get('min_duration_months'),
-                'max:' . (int) KosSettings::get('max_duration_months'),
+                'min:'.(int) KosSettings::get('min_duration_months'),
+                'max:'.(int) KosSettings::get('max_duration_months'),
             ],
             'notes' => ['nullable', 'string', 'max:1000'],
             'agree' => ['accepted'],
@@ -84,7 +84,7 @@ class StoreBookingRequest extends FormRequest
             'customer_name.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, apostrof, atau tanda hubung.',
             'customer_phone.regex' => 'Nomor WhatsApp harus nomor seluler Indonesia yang aktif, contoh 081234567890.',
             'start_date.after_or_equal' => 'Tanggal mulai sewa tidak boleh sebelum hari ini.',
-            'start_date.before_or_equal' => 'Tanggal mulai sewa maksimal ' . (int) config('kos.max_start_days_ahead') . ' hari dari sekarang.',
+            'start_date.before_or_equal' => 'Tanggal mulai sewa maksimal '.(int) config('kos.max_start_days_ahead').' hari dari sekarang.',
             'agree.accepted' => 'Anda perlu menyetujui peraturan kos dan kebijakan data sebelum mengajukan sewa.',
         ];
     }

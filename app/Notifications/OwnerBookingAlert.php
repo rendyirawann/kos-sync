@@ -43,33 +43,33 @@ class OwnerBookingAlert extends Notification implements ShouldQueue
             $invoice = $this->payment->invoice;
 
             return (new MailMessage)
-                ->subject('Bukti bayar tagihan bulanan [' . ($invoice?->number ?? $booking->code) . ']')
+                ->subject('Bukti bayar tagihan bulanan ['.($invoice?->number ?? $booking->code).']')
                 ->greeting('Ada bukti bayar tagihan bulanan')
-                ->line('Penghuni: ' . $booking->customer_name . ' — Kamar ' . $booking->room->code . ' (' . $booking->property->name . ')')
-                ->line('Periode: ' . ($invoice?->periodLabel() ?? '-') . ' · Tagihan ' . Money::idr($invoice?->amount ?? 0))
-                ->line('Dibayar: ' . Money::idr($this->payment->amount) . ' via ' . $this->payment->payment_method . ' a.n. ' . $this->payment->payer_name)
+                ->line('Penghuni: '.$booking->customer_name.' — Kamar '.$booking->room->code.' ('.$booking->property->name.')')
+                ->line('Periode: '.($invoice?->periodLabel() ?? '-').' · Tagihan '.Money::idr($invoice?->amount ?? 0))
+                ->line('Dibayar: '.Money::idr($this->payment->amount).' via '.$this->payment->payment_method.' a.n. '.$this->payment->payer_name)
                 ->action('Verifikasi Pembayaran', route('invoices.index', ['status' => 'payment_review']));
         }
 
         $isPayment = $this->event === 'payment_submitted';
 
         $mail = (new MailMessage)
-            ->subject(($isPayment ? 'Konfirmasi pembayaran baru' : 'Pengajuan sewa baru') . " [{$booking->code}]")
+            ->subject(($isPayment ? 'Konfirmasi pembayaran baru' : 'Pengajuan sewa baru')." [{$booking->code}]")
             ->greeting($isPayment ? 'Ada konfirmasi pembayaran baru' : 'Ada pengajuan sewa baru')
-            ->line('Kode: **' . $booking->code . '**')
-            ->line('Penyewa: ' . $booking->customer_name . ' · +' . $booking->customer_phone . ' · ' . $booking->customer_email)
-            ->line('Kos: ' . $booking->property->name . ' — Kamar ' . $booking->room->code . ' (' . $booking->roomType->name . ')')
-            ->line('Mulai: ' . $booking->start_date->translatedFormat('d F Y') . ' · ' . $booking->duration_months . ' bulan')
-            ->line('Tagihan awal: ' . Money::idr($booking->total_amount));
+            ->line('Kode: **'.$booking->code.'**')
+            ->line('Penyewa: '.$booking->customer_name.' · +'.$booking->customer_phone.' · '.$booking->customer_email)
+            ->line('Kos: '.$booking->property->name.' — Kamar '.$booking->room->code.' ('.$booking->roomType->name.')')
+            ->line('Mulai: '.$booking->start_date->translatedFormat('d F Y').' · '.$booking->duration_months.' bulan')
+            ->line('Tagihan awal: '.Money::idr($booking->total_amount));
 
         if ($isPayment && $this->payment) {
-            $mail->line('Dibayar: ' . Money::idr($this->payment->amount) . ' via ' . $this->payment->payment_method . ' a.n. ' . $this->payment->payer_name);
+            $mail->line('Dibayar: '.Money::idr($this->payment->amount).' via '.$this->payment->payment_method.' a.n. '.$this->payment->payer_name);
         }
 
         $mail->action('Buka di Panel Admin', route('bookings.show', $booking));
 
-        if ($wa = WhatsApp::link($booking->customer_phone, 'Halo ' . $booking->customer_name . ', terkait pesanan ' . $booking->code . ' ...')) {
-            $mail->line('Hubungi penyewa via WhatsApp: ' . $wa);
+        if ($wa = WhatsApp::link($booking->customer_phone, 'Halo '.$booking->customer_name.', terkait pesanan '.$booking->code.' ...')) {
+            $mail->line('Hubungi penyewa via WhatsApp: '.$wa);
         }
 
         return $mail;

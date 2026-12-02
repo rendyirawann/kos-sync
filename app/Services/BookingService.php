@@ -53,7 +53,7 @@ class BookingService
 
             if (! $locked->isAvailable()) {
                 throw ValidationException::withMessages([
-                    'room_id' => 'Maaf, kamar ' . $locked->code . ' baru saja tidak tersedia. Silakan pilih kamar lain.',
+                    'room_id' => 'Maaf, kamar '.$locked->code.' baru saja tidak tersedia. Silakan pilih kamar lain.',
                 ]);
             }
 
@@ -103,7 +103,7 @@ class BookingService
         $others = DB::transaction(function () use ($booking, $note) {
             $room = Room::query()->lockForUpdate()->findOrFail($booking->room_id);
 
-            $this->ensure($room->isAvailable(), 'Kamar ' . $room->code . ' sedang ' . mb_strtolower($room->status->label()) . '. Pilih tindakan lain atau tolak pengajuan ini.');
+            $this->ensure($room->isAvailable(), 'Kamar '.$room->code.' sedang '.mb_strtolower($room->status->label()).'. Pilih tindakan lain atau tolak pengajuan ini.');
 
             $room->update(['status' => RoomStatus::Reserved]);
 
@@ -212,8 +212,8 @@ class BookingService
         $this->ensure($booking->status->acceptsPayment(), 'Pesanan ini sedang tidak menunggu pembayaran.');
 
         $path = $proof?->storeAs(
-            'payments/' . $booking->getKey(),
-            Str::lower(Str::random(40)) . '.' . ($proof->guessExtension() ?: 'jpg'),
+            'payments/'.$booking->getKey(),
+            Str::lower(Str::random(40)).'.'.($proof->guessExtension() ?: 'jpg'),
             Payment::PROOF_DISK,
         );
 
@@ -380,7 +380,7 @@ class BookingService
             for ($i = 0; $i < 5; $i++) {
                 $suffix .= self::CODE_ALPHABET[random_int(0, strlen(self::CODE_ALPHABET) - 1)];
             }
-            $code = 'KS-' . now()->format('ymd') . '-' . $suffix;
+            $code = 'KS-'.now()->format('ymd').'-'.$suffix;
         } while (Booking::query()->where('code', $code)->exists());
 
         return $code;
@@ -398,7 +398,7 @@ class BookingService
     {
         ActivityRecorder::updated(
             'pemesanan',
-            $action . ' ' . $booking->code,
+            $action.' '.$booking->code,
             ['status' => $from->value],
             ['status' => $booking->status->value, 'admin_notes' => $booking->admin_notes],
             $booking,

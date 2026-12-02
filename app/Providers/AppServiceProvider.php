@@ -13,18 +13,18 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -136,17 +136,17 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute($limits['login'])
-                ->by(strtolower((string) $request->input('email')) . '|' . $request->ip()),
+                ->by(strtolower((string) $request->input('email')).'|'.$request->ip()),
             Limit::perMinute($limits['login'] * 4)->by($request->ip()),
         ]);
 
         RateLimiter::for('password', fn (Request $request) => Limit::perMinute($limits['password'])
-            ->by(strtolower((string) $request->input('email')) . '|' . $request->ip()));
+            ->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
 
         // Form publik (pengajuan sewa, konfirmasi bayar, cek pesanan): per IP.
         RateLimiter::for('booking', fn (Request $request) => [
-            Limit::perMinute($limits['booking'])->by('booking|' . $request->ip()),
-            Limit::perDay($limits['booking'] * 10)->by('booking-day|' . $request->ip()),
+            Limit::perMinute($limits['booking'])->by('booking|'.$request->ip()),
+            Limit::perDay($limits['booking'] * 10)->by('booking-day|'.$request->ip()),
         ]);
     }
 

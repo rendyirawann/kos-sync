@@ -43,8 +43,8 @@ class PropertyService
         });
 
         $isNew
-            ? ActivityRecorder::created('kos', 'Menambah kos ' . $property->name, $property->only(array_keys($data)), $property)
-            : ActivityRecorder::updated('kos', 'Mengubah kos ' . $property->name, $before, $property->only(array_keys($data)), $property);
+            ? ActivityRecorder::created('kos', 'Menambah kos '.$property->name, $property->only(array_keys($data)), $property)
+            : ActivityRecorder::updated('kos', 'Mengubah kos '.$property->name, $before, $property->only(array_keys($data)), $property);
 
         return $property;
     }
@@ -67,6 +67,6 @@ class PropertyService
             $property->delete();
         });
 
-        ActivityRecorder::deleted('kos', 'Menghapus kos ' . $property->name, $property->only(['name', 'city', 'address']));
+        ActivityRecorder::deleted('kos', 'Menghapus kos '.$property->name, $property->only(['name', 'city', 'address']));
     }
 }

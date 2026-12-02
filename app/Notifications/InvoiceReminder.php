@@ -40,24 +40,24 @@ class InvoiceReminder extends Notification implements ShouldQueue
         $subject = match (true) {
             $days > 0 => "Pengingat: tagihan sewa {$invoice->periodLabel()} jatuh tempo {$days} hari lagi",
             $days === 0 => "Tagihan sewa {$invoice->periodLabel()} jatuh tempo hari ini",
-            default => "Tagihan sewa {$invoice->periodLabel()} terlambat " . abs($days) . ' hari',
+            default => "Tagihan sewa {$invoice->periodLabel()} terlambat ".abs($days).' hari',
         };
 
         $mail = (new MailMessage)
-            ->subject($subject . " [{$invoice->number}]")
-            ->greeting('Halo ' . $booking->customer_name . ',')
-            ->line('Ini pengingat otomatis untuk tagihan sewa kamar ' . $booking->room->code . ' di ' . $booking->property->name . '.')
-            ->line('**Periode:** ' . $invoice->periodLabel())
-            ->line('**Jumlah:** ' . Money::idr($invoice->amount))
-            ->line('**Jatuh tempo:** ' . $invoice->due_date->translatedFormat('l, d F Y'))
+            ->subject($subject." [{$invoice->number}]")
+            ->greeting('Halo '.$booking->customer_name.',')
+            ->line('Ini pengingat otomatis untuk tagihan sewa kamar '.$booking->room->code.' di '.$booking->property->name.'.')
+            ->line('**Periode:** '.$invoice->periodLabel())
+            ->line('**Jumlah:** '.Money::idr($invoice->amount))
+            ->line('**Jatuh tempo:** '.$invoice->due_date->translatedFormat('l, d F Y'))
             ->line(new HtmlString(nl2br(e((string) KosSettings::get('payment_instructions')))))
             ->action('Bayar & Unggah Bukti', $invoice->payUrl())
             ->line('Abaikan email ini bila Anda sudah membayar.');
 
         if ($wa = WhatsApp::ownerNumber($booking->property)) {
-            $mail->line('Pertanyaan? WhatsApp pemilik: +' . $wa);
+            $mail->line('Pertanyaan? WhatsApp pemilik: +'.$wa);
         }
 
-        return $mail->salutation('Salam, ' . $booking->property->name);
+        return $mail->salutation('Salam, '.$booking->property->name);
     }
 }

@@ -53,7 +53,7 @@ class SecurityAndSeoTest extends TestCase
     public function test_every_error_page_renders_with_correct_status(): void
     {
         foreach (self::ERROR_CODES as $code) {
-            $this->get('/__test/error/' . $code)
+            $this->get('/__test/error/'.$code)
                 ->assertStatus($code)
                 ->assertSee((string) $code)
                 ->assertSee('noindex, nofollow', false)

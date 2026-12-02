@@ -30,11 +30,11 @@ class StorePaymentRequest extends FormRequest
             'payer_name' => ['required', 'string', 'min:3', 'max:120'],
             'payment_method' => ['required', 'string', Rule::in(config('kos.payment_methods'))],
             'amount' => ['required', 'integer', 'min:1000', 'max:1000000000'],
-            'transferred_at' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:' . now()->subDays(30)->toDateString()],
+            'transferred_at' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:'.now()->subDays(30)->toDateString()],
             // Bukti wajib kecuali bayar tunai langsung ke pemilik.
             'proof' => [
                 Rule::requiredIf(fn () => $this->input('payment_method') !== 'Tunai'),
-                'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:' . (int) config('kos.proof_max_kb'),
+                'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.(int) config('kos.proof_max_kb'),
             ],
             'notes' => ['nullable', 'string', 'max:500'],
         ];

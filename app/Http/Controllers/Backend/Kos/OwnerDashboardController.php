@@ -92,7 +92,7 @@ class OwnerDashboardController extends Controller
             ->map(fn (Booking $b) => [
                 'icon' => 'calendar-check',
                 'tone' => 'bg-brand-50 text-brand-600',
-                'text' => 'Pengajuan sewa ' . $b->customer_name . ' — kamar ' . $b->room->code . ' (' . $b->property->name . '), status ' . mb_strtolower($b->status->label()) . '.',
+                'text' => 'Pengajuan sewa '.$b->customer_name.' — kamar '.$b->room->code.' ('.$b->property->name.'), status '.mb_strtolower($b->status->label()).'.',
                 'time' => $b->created_at,
             ]);
 
@@ -100,7 +100,7 @@ class OwnerDashboardController extends Controller
             ->map(fn (Payment $p) => [
                 'icon' => $p->status === PaymentStatus::Verified ? 'check-circle-2' : 'receipt',
                 'tone' => $p->status === PaymentStatus::Verified ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600',
-                'text' => ($p->invoice ? 'Bukti bayar tagihan ' . $p->invoice->period_start->translatedFormat('F') : 'Pembayaran awal') . ' dari ' . $p->booking->customer_name . ' — ' . mb_strtolower($p->status->label()) . '.',
+                'text' => ($p->invoice ? 'Bukti bayar tagihan '.$p->invoice->period_start->translatedFormat('F') : 'Pembayaran awal').' dari '.$p->booking->customer_name.' — '.mb_strtolower($p->status->label()).'.',
                 'time' => $p->created_at,
             ]);
 

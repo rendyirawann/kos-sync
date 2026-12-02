@@ -48,7 +48,7 @@ class BillingTest extends TestCase
         $room->update(['status' => RoomStatus::Occupied]);
 
         return Booking::create([
-            'code' => 'KS-TEST-' . $room->id,
+            'code' => 'KS-TEST-'.$room->id,
             'property_id' => $room->property_id,
             'room_type_id' => $room->room_type_id,
             'room_id' => $room->id,

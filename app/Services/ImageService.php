@@ -28,13 +28,13 @@ class ImageService
     public function store(Property|RoomType $owner, array $files): void
     {
         $directory = $owner instanceof Property
-            ? 'kos/' . $owner->getKey()
-            : 'kos/' . $owner->property_id . '/kamar/' . $owner->getKey();
+            ? 'kos/'.$owner->getKey()
+            : 'kos/'.$owner->property_id.'/kamar/'.$owner->getKey();
 
         $order = (int) $owner->images()->max('sort_order');
 
         foreach ($files as $file) {
-            $name = Str::lower(Str::random(32)) . '.' . ($file->guessExtension() ?: 'jpg');
+            $name = Str::lower(Str::random(32)).'.'.($file->guessExtension() ?: 'jpg');
             $path = $file->storeAs($directory, $name, self::DISK);
 
             $owner->images()->create([

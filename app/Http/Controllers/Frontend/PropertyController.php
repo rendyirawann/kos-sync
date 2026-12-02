@@ -29,7 +29,7 @@ class PropertyController extends Controller
             'availableTotal' => $property->roomTypes->sum('available_rooms_count'),
             'waLink' => WhatsApp::link(
                 WhatsApp::ownerNumber($property),
-                'Halo, saya ingin bertanya tentang kamar di ' . $property->name . '.',
+                'Halo, saya ingin bertanya tentang kamar di '.$property->name.'.',
             ),
         ]);
     }

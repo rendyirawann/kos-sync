@@ -69,7 +69,7 @@ class RoomTypeController extends Controller
         );
 
         return redirect()->route('properties.show', $roomType->property_id)
-            ->with('success', 'Tipe kamar "' . $roomType->name . '" ditambahkan.');
+            ->with('success', 'Tipe kamar "'.$roomType->name.'" ditambahkan.');
     }
 
     public function edit(RoomType $roomType): View

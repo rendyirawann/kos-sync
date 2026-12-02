@@ -130,8 +130,8 @@ class Invoice extends Model
     public function displayStatus(): array
     {
         return match (true) {
-            $this->isOverdue() => ['label' => 'Terlambat ' . abs($this->daysUntilDue()) . ' hari', 'tone' => 'rose'],
-            $this->status === InvoiceStatus::Unpaid && $this->daysUntilDue() <= 3 => ['label' => $this->daysUntilDue() === 0 ? 'Jatuh tempo hari ini' : 'Jatuh tempo ' . $this->daysUntilDue() . ' hari lagi', 'tone' => 'amber'],
+            $this->isOverdue() => ['label' => 'Terlambat '.abs($this->daysUntilDue()).' hari', 'tone' => 'rose'],
+            $this->status === InvoiceStatus::Unpaid && $this->daysUntilDue() <= 3 => ['label' => $this->daysUntilDue() === 0 ? 'Jatuh tempo hari ini' : 'Jatuh tempo '.$this->daysUntilDue().' hari lagi', 'tone' => 'amber'],
             $this->status === InvoiceStatus::Unpaid => ['label' => 'Belum Bayar', 'tone' => 'slate'],
             $this->status === InvoiceStatus::PaymentReview => ['label' => 'Bukti Dicek', 'tone' => 'sky'],
             $this->status === InvoiceStatus::Paid => ['label' => 'Lunas', 'tone' => 'emerald'],

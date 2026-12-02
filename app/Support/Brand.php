@@ -108,10 +108,10 @@ class Brand
                 return $value;
             }
 
-            $path = str_contains($value, '/') ? ltrim($value, '/') : 'assets/media/logos/' . $value;
+            $path = str_contains($value, '/') ? ltrim($value, '/') : 'assets/media/logos/'.$value;
 
             if (is_file(public_path($path))) {
-                return asset($path) . '?v=' . filemtime(public_path($path));
+                return asset($path).'?v='.filemtime(public_path($path));
             }
         }
 
@@ -127,7 +127,7 @@ class Brand
         $file = public_path($path);
 
         if (is_file($file)) {
-            return asset($path) . '?v=' . filemtime($file);
+            return asset($path).'?v='.filemtime($file);
         }
 
         // Aset brand belum dibuat — pakai ikon bawaan project.

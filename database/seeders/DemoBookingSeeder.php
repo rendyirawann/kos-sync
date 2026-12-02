@@ -49,13 +49,13 @@ class DemoBookingSeeder extends Seeder
             $deposit = $room->roomType->deposit;
 
             $booking = Booking::create([
-                'code' => 'KS-' . now()->subDays(6 - $i)->format('ymd') . '-' . Str::upper(Str::random(5)),
+                'code' => 'KS-'.now()->subDays(6 - $i)->format('ymd').'-'.Str::upper(Str::random(5)),
                 'property_id' => $room->property_id,
                 'room_type_id' => $room->room_type_id,
                 'room_id' => $room->id,
                 'customer_name' => $name,
-                'customer_phone' => '62812000000' . str_pad((string) $i, 2, '0', STR_PAD_LEFT),
-                'customer_email' => Str::slug($name, '.') . '@example.test',
+                'customer_phone' => '62812000000'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'customer_email' => Str::slug($name, '.').'@example.test',
                 'start_date' => $start->toDateString(),
                 'duration_months' => [6, 12, 3, 6, 1, 3][$i],
                 'monthly_price' => $monthly,

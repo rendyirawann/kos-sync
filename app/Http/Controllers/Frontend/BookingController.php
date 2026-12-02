@@ -47,6 +47,6 @@ class BookingController extends Controller
 
         return redirect()->to($booking->trackingUrl())
             ->with('booking_created', true)
-            ->with('success', 'Pengajuan sewa terkirim! Simpan kode pesanan Anda: ' . $booking->code);
+            ->with('success', 'Pengajuan sewa terkirim! Simpan kode pesanan Anda: '.$booking->code);
     }
 }

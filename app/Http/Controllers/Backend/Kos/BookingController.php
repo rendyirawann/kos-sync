@@ -117,7 +117,7 @@ class BookingController extends Controller
 
         abort_if($payment->proof_path === null || ! Storage::disk(Payment::PROOF_DISK)->exists($payment->proof_path), 404, 'Bukti pembayaran tidak ditemukan.');
 
-        return Storage::disk(Payment::PROOF_DISK)->response($payment->proof_path, 'bukti-' . $booking->code . '.' . pathinfo($payment->proof_path, PATHINFO_EXTENSION), [
+        return Storage::disk(Payment::PROOF_DISK)->response($payment->proof_path, 'bukti-'.$booking->code.'.'.pathinfo($payment->proof_path, PATHINFO_EXTENSION), [
             'Cache-Control' => 'private, no-store',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
         ], 'inline');

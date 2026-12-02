@@ -153,7 +153,7 @@ class Booking extends Model
             return;
         }
 
-        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)) . '%';
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)).'%';
 
         $query->where(function (Builder $q) use ($like): void {
             $q->whereRaw('LOWER(code) LIKE ?', [$like])

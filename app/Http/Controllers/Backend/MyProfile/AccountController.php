@@ -1,43 +1,21 @@
 <?php
-    
+
 namespace App\Http\Controllers\Backend\MyProfile;
 
-use App\Support\ActivityRecorder;
 use App\Http\Controllers\Controller;
-    
-use Illuminate\Http\Request;
 use App\Models\User;
-use Spatie\Permission\Models\Role;
-use DB;
-use Hash;
-use Illuminate\Support\Arr;
-use Validator;
-use Illuminate\Support\Str;
-use Illuminate\View\View;
-use File;
-use Image;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\RedirectResponse;
-use Auth;
-use Jenssegers\Agent\Agent;
-
-use DataTables; 
+use App\Support\ActivityRecorder;
 use Carbon\Carbon;
-use Ramsey\Uuid\Uuid;
-
+use DB;
+use File;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use Spatie\Activitylog\Models\Activity;
-use Spatie\Activitylog\Traits\LogsActivity;
-    
+
 class AccountController extends Controller
 {
-
-
-    function __construct()
-    {
-        
-    }
-
-
+    public function __construct() {}
 
     /**
      * Display a listing of the resource.
@@ -46,118 +24,110 @@ class AccountController extends Controller
      */
     public function index(): View
     {
-       
-  
-        return view('backend.my_profile.index');    
+
+        return view('backend.my_profile.index');
     }
 
-   public function editAvatar($id, User $user)
+    public function editAvatar($id, User $user)
     {
-        
-        
-        $html = view('backend.my_profile.change_pic', 
-        [
-        'user' => $user->findOrFail($id)
-        ])->render();
-       
-                                                                																						
-        return response()->json(['html'=>$html]);
+
+        $html = view('backend.my_profile.change_pic',
+            [
+                'user' => $user->findOrFail($id),
+            ])->render();
+
+        return response()->json(['html' => $html]);
     }
 
+    public function updateAvatar(Request $request, $id)
+    {
+        $formattedTime = Carbon::now()->diffForHumans();
 
-  public function updateAvatar(Request $request, $id)
-{
-    $formattedTime = Carbon::now()->diffForHumans();
+        // ========================
+        // VALIDASI
+        // ========================
+        $validator = \Validator::make($request->all(), [
+            'avatar' => 'required|image|mimes:jpg,png,jpeg|max:2048',
+        ], [
+            'avatar.required' => 'Foto wajib di upload.',
+            'avatar.image' => 'File harus berupa gambar.',
+            'avatar.mimes' => 'Foto harus berformat JPG atau PNG.',
+            'avatar.max' => 'Ukuran file foto maksimal 2MB.',
+        ]);
 
-    // ========================
-    // VALIDASI
-    // ========================
-    $validator = \Validator::make($request->all(), [
-        'avatar' => 'required|image|mimes:jpg,png,jpeg|max:2048',
-    ], [
-        'avatar.required' => 'Foto wajib di upload.',
-        'avatar.image' => 'File harus berupa gambar.',
-        'avatar.mimes' => 'Foto harus berformat JPG atau PNG.',
-        'avatar.max' => 'Ukuran file foto maksimal 2MB.',
-    ]);
-
-    if ($validator->fails()) {
-        return response()->json(['errors' => $validator->errors()]);
-    }
-
-    try {
-
-        DB::beginTransaction();
-
-        $user = User::findOrFail($id);
-
-        // ===============================
-        // FULL OLD SNAPSHOT
-        // ===============================
-        $oldData = $user->toArray();
-
-        // ===============================
-        // UPDATE AVATAR
-        // ===============================
-        if ($request->hasFile('avatar')) {
-
-            // Hapus file lama
-            if ($user->avatar && Storage::disk('public')->exists('user/avatar/'.$user->avatar)) {
-                Storage::disk('public')->delete('user/avatar/'.$user->avatar);
-            }
-
-            $file = $request->file('avatar');
-            $extension = $file->guessExtension() ?: 'jpg'; // dari isi file, bukan nama kiriman klien
-
-            // Nama file aman & standar
-            $filename = 'avatar-'.$user->id.'-'.time().'.'.$extension;
-
-            // Simpan file
-            Storage::disk('public')->putFileAs(
-                'user/avatar/',
-                $file,
-                $filename
-            );
-
-            $user->avatar = $filename;
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
         }
 
-        $user->save();
+        try {
 
-        // ===============================
-        // FULL NEW SNAPSHOT
-        // ===============================
-        $newData = $user->toArray();
+            DB::beginTransaction();
 
-        // ===============================
-        // LOG ACTIVITY (AUDIT FULL)
-        // ===============================
+            $user = User::findOrFail($id);
 
-        ActivityRecorder::updated('profile', 'Mengganti Avatar', $oldData, $newData, $user);
+            // ===============================
+            // FULL OLD SNAPSHOT
+            // ===============================
+            $oldData = $user->toArray();
 
-        DB::commit();
+            // ===============================
+            // UPDATE AVATAR
+            // ===============================
+            if ($request->hasFile('avatar')) {
 
-        return response()->json([
-            'success' => 'Avatar berhasil diperbaharui.',
-            'time' => $formattedTime,
-            'judul' => 'Berhasil',
-            'avatar_url' => $user->avatar_display_url
-        ], 201);
+                // Hapus file lama
+                if ($user->avatar && Storage::disk('public')->exists('user/avatar/'.$user->avatar)) {
+                    Storage::disk('public')->delete('user/avatar/'.$user->avatar);
+                }
 
-    } catch (\Exception $e) {
+                $file = $request->file('avatar');
+                $extension = $file->guessExtension() ?: 'jpg'; // dari isi file, bukan nama kiriman klien
 
-        DB::rollBack();
+                // Nama file aman & standar
+                $filename = 'avatar-'.$user->id.'-'.time().'.'.$extension;
 
-        return response()->json([
-            'error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.',
-            'time' => $formattedTime,
-            'judul' => 'Aplikasi Error',
-            'errorMessage' => $e->getMessage(),
-        ], 500);
+                // Simpan file
+                Storage::disk('public')->putFileAs(
+                    'user/avatar/',
+                    $file,
+                    $filename
+                );
+
+                $user->avatar = $filename;
+            }
+
+            $user->save();
+
+            // ===============================
+            // FULL NEW SNAPSHOT
+            // ===============================
+            $newData = $user->toArray();
+
+            // ===============================
+            // LOG ACTIVITY (AUDIT FULL)
+            // ===============================
+
+            ActivityRecorder::updated('profile', 'Mengganti Avatar', $oldData, $newData, $user);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => 'Avatar berhasil diperbaharui.',
+                'time' => $formattedTime,
+                'judul' => 'Berhasil',
+                'avatar_url' => $user->avatar_display_url,
+            ], 201);
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.',
+                'time' => $formattedTime,
+                'judul' => 'Aplikasi Error',
+                'errorMessage' => $e->getMessage(),
+            ], 500);
+        }
     }
-}
-
-    
-
-   
 }

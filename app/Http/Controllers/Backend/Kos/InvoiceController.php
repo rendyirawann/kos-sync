@@ -78,7 +78,7 @@ class InvoiceController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Tagihan ' . $invoice->number . ' ditandai lunas.');
+        return back()->with('success', 'Tagihan '.$invoice->number.' ditandai lunas.');
     }
 
     /** Kirim pengingat sekarang (email + WA gateway bila aktif). */
@@ -91,11 +91,11 @@ class InvoiceController extends Controller
         }
 
         $channels = $this->billing->remind($invoice);
-        ActivityRecorder::updated('tagihan', 'Mengirim pengingat tagihan ' . $invoice->number, [], ['channels' => $channels], $invoice);
+        ActivityRecorder::updated('tagihan', 'Mengirim pengingat tagihan '.$invoice->number, [], ['channels' => $channels], $invoice);
 
         return back()->with('success', $channels === []
             ? 'Penghuni tidak punya email & gateway WA belum aktif — gunakan tombol "Ingatkan WA".'
-            : 'Pengingat terkirim via ' . implode(' & ', $channels) . '.');
+            : 'Pengingat terkirim via '.implode(' & ', $channels).'.');
     }
 
     /** Jalankan pembuatan tagihan & pengingat terjadwal sekarang (tanpa menunggu scheduler). */
