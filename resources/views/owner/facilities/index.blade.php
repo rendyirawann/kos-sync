@@ -15,34 +15,36 @@
         </form>
 
         <div class="card overflow-hidden xl:col-span-2">
-            <table class="w-full text-left text-sm">
-                <thead>
-                    <tr class="border-b border-slate-200/80 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">
-                        <th class="px-5 py-3.5 font-semibold">Fasilitas</th>
-                        <th class="px-5 py-3.5 font-semibold">Jenis</th>
-                        <th class="px-5 py-3.5 font-semibold">Dipakai</th>
-                        <th class="px-5 py-3.5"></th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach ($facilities as $facility)
-                        <tr class="hover:bg-slate-50/70">
-                            <td class="px-5 py-3"><span class="flex items-center gap-2.5 font-semibold text-slate-800"><span class="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><x-facility-icon :name="$facility->icon" /></span>{{ $facility->name }}</span></td>
-                            <td class="px-5 py-3 text-xs text-slate-600">{{ $facility->scope->label() }}</td>
-                            <td class="px-5 py-3 text-xs text-slate-600">{{ $facility->properties_count }} kos · {{ $facility->room_types_count }} tipe</td>
-                            <td class="px-5 py-3 text-right">
-                                <div class="inline-flex gap-1.5">
-                                    <a href="{{ route('facilities.edit', $facility) }}" class="btn-light !px-2.5 !py-1.5 !text-xs" aria-label="Ubah {{ $facility->name }}"><i data-lucide="pencil" class="size-3.5"></i></a>
-                                    <form method="POST" action="{{ route('facilities.destroy', $facility) }}" onsubmit="return confirm('Hapus fasilitas {{ $facility->name }}?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn-danger !px-2.5 !py-1.5 !text-xs" aria-label="Hapus {{ $facility->name }}"><i data-lucide="trash-2" class="size-3.5"></i></button>
-                                    </form>
-                                </div>
-                            </td>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200/80 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">
+                            <th class="px-5 py-3.5 font-semibold">Fasilitas</th>
+                            <th class="px-5 py-3.5 font-semibold">Jenis</th>
+                            <th class="px-5 py-3.5 font-semibold">Dipakai</th>
+                            <th class="px-5 py-3.5"></th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($facilities as $facility)
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-5 py-3"><span class="flex items-center gap-2.5 font-semibold text-slate-800"><span class="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><x-facility-icon :name="$facility->icon" /></span>{{ $facility->name }}</span></td>
+                                <td class="px-5 py-3 text-xs text-slate-600">{{ $facility->scope->label() }}</td>
+                                <td class="px-5 py-3 text-xs text-slate-600">{{ $facility->properties_count }} kos · {{ $facility->room_types_count }} tipe</td>
+                                <td class="px-5 py-3 text-right">
+                                    <div class="inline-flex gap-1.5">
+                                        <a href="{{ route('facilities.edit', $facility) }}" class="btn-light !px-2.5 !py-1.5 !text-xs" aria-label="Ubah {{ $facility->name }}"><i data-lucide="pencil" class="size-3.5"></i></a>
+                                        <form method="POST" action="{{ route('facilities.destroy', $facility) }}" onsubmit="return confirm('Hapus fasilitas {{ $facility->name }}?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn-danger !px-2.5 !py-1.5 !text-xs" aria-label="Hapus {{ $facility->name }}"><i data-lucide="trash-2" class="size-3.5"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 @endsection
