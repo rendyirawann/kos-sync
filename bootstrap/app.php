@@ -31,6 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
             'forbid-banned-user' => \Cog\Laravel\Ban\Http\Middleware\ForbidBannedUser::class,
             'antispam' => \App\Http\Middleware\ProtectAgainstSpam::class,
+            'abilities' => \Laravel\Sanctum\Http\Middleware\CheckAbilities::class,
+            'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
+            'api.active' => \App\Http\Middleware\EnsureApiUserIsActive::class,
         ]);
 
         // Runs on every request, including assets served through PHP:

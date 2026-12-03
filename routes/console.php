@@ -13,3 +13,6 @@ Schedule::command('bookings:expire')->everyFifteenMinutes()->withoutOverlapping(
 
 // Tagihan bulanan & pengingat jatuh tempo otomatis (pagi hari, WIB).
 Schedule::command('billing:run')->dailyAt('08:00')->timezone('Asia/Jakarta')->withoutOverlapping();
+
+// Bersihkan token aplikasi mobile yang sudah kedaluwarsa.
+Schedule::command('sanctum:prune-expired --hours=24')->daily();
