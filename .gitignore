@@ -27,3 +27,5 @@ Thumbs.db
 # CLAUDE.md, .ai/, .claude/skills/, .claude/settings.json dan .mcp.json DI-commit.
 .claude/settings.local.json
 /storage/framework/cache/phpstan
+/public/m
+/.playwright-mcp
