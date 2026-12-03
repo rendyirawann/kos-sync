@@ -55,7 +55,8 @@ class StoreBookingRequest extends FormRequest
             ],
             'notes' => ['nullable', 'string', 'max:1000'],
             'agree' => ['accepted'],
-            'cf-turnstile-response' => [new Turnstile],
+            // Turnstile hanya untuk form web; aplikasi mobile dilindungi throttle:booking.
+            'cf-turnstile-response' => $this->is('api/*') ? ['nullable'] : [new Turnstile],
         ];
     }
 
