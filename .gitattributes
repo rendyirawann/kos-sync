@@ -1,5 +1,9 @@
 * text=auto eol=lf
 
+# Skrip Windows wajib CRLF (cmd.exe salah membaca label/goto bila LF).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html

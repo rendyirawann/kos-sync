@@ -6,8 +6,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ### Changed
 - Halaman publik & panel Kelola Kos memakai layout full width (grid hingga 5 kolom di layar lebar).
+- Header bersama muat di ponsel sempit (≥ 320px): wordmark disembunyikan < 420px, pilihan mode tidak terlipat; tabel fasilitas bisa digeser horizontal.
+- Ringkasan dasbor web Kelola Kos dihitung oleh `OwnerSummaryService` (dipakai bersama API pemilik).
+- Aplikasi Flutter responsif: bilah navigasi bawah di ponsel, NavigationRail di tablet/desktop (≥ 840px), grid kartu 1–3 kolom, konten dibatasi lebar baca.
 
 ### Added
+- API pemilik kos `/api/v1/auth/*` & `/api/v1/owner/*` (Laravel Sanctum, token ber-ability `owner`, kedaluwarsa `SANCTUM_EXPIRATION`): ringkasan, pesanan (konfirmasi/tolak/batal/selesai), verifikasi bukti bayar, tagihan (pengingat & tandai lunas). Token dicabut saat logout atau akun diblokir; `sanctum:prune-expired` terjadwal harian.
+- Mode pemilik di aplikasi Flutter (`/pemilik`): login, ringkasan + grafik pendapatan, daftar & detail pesanan, tagihan.
+- `start-dev.bat`: Laravel (`artisan serve` 8881), log, dan debug web Flutter (`-d web-server`, port 5180) dalam satu jendela Windows Terminal.
 - Foto ilustrasi berlisensi bebas dari Wikimedia Commons untuk data demo (`DemoPhotoSeeder`, kredit di `database/seeders/demo-photos/CREDITS.md`) dan atribusi foto di galeri.
 
 ## [0.1.0] - 2026-12-02
