@@ -26,7 +26,7 @@
     @endphp
 
     <main id="konten" class="flex-1">
-        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div class="py-6 sm:py-8 w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
             <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div>
                     <div class="mb-1 flex items-center gap-2">
@@ -93,7 +93,7 @@
     </main>
 
     <footer class="mt-12 border-t border-slate-200/80 bg-white">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+        <div class="flex flex-col items-center justify-between gap-4 py-6 text-xs text-slate-500 sm:flex-row w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
             <div class="flex items-center gap-2"><span class="font-bold text-slate-800">{{ config('app.name') }}</span><span>•</span><span>Panel Pemilik Kos</span></div>
             <p>&copy; {{ now()->year }} {{ config('app.name') }}. All rights reserved.</p>
         </div>

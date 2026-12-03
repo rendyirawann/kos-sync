@@ -32,7 +32,7 @@
 @endpush
 
 @section('content')
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div class="py-6 sm:py-8 w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
         <nav aria-label="Breadcrumb" class="mb-4 text-xs text-slate-500">
             <ol class="flex items-center gap-1.5">
                 <li><a href="{{ route('home') }}" class="hover:text-brand-700">Beranda</a></li>
@@ -48,7 +48,11 @@
                     <div class="relative mb-5 aspect-[16/10] overflow-hidden rounded-xl bg-slate-100" x-data="gallery({{ max(1, $photos->count()) }})">
                         @forelse ($photos as $i => $photo)
                             <div x-show="index === {{ $i }}" @if ($i > 0) x-cloak @endif class="absolute inset-0">
-                                <x-frontend.photo :src="$photo->url" :alt="$photo->caption ?: 'Foto ' . $property->name . ' ' . ($i + 1)" :eager="$i === 0" width="1280" height="800" />
+                                <x-frontend.photo :src="$photo->url" :alt="'Foto ' . $property->name . ' ' . ($i + 1)" :eager="$i === 0" width="1280" height="800" />
+                                @if ($photo->caption)
+                                    {{-- Atribusi foto (wajib untuk lisensi CC BY/BY-SA) --}}
+                                    <span class="absolute bottom-3 right-3 max-w-[70%] truncate rounded-md bg-slate-900/60 px-2 py-0.5 text-[10px] text-white/90">{{ $photo->caption }}</span>
+                                @endif
                             </div>
                         @empty
                             <x-frontend.photo :alt="'Ilustrasi ' . $property->name" :seed="$property->id" />
@@ -110,6 +114,18 @@
                         <div class="space-y-3">
                             @forelse ($property->roomTypes as $type)
                                 <article class="rounded-xl border border-slate-200/80 p-4">
+                                    @if ($type->images->isNotEmpty())
+                                        <div class="no-scrollbar -mx-1 mb-3 flex gap-2 overflow-x-auto px-1">
+                                            @foreach ($type->images as $img)
+                                                <figure class="relative h-28 w-44 shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-32 sm:w-52">
+                                                    <img src="{{ $img->url }}" alt="Foto {{ $type->name }} {{ $loop->iteration }}" width="416" height="256" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+                                                    @if ($img->caption)
+                                                        <figcaption class="absolute inset-x-0 bottom-0 truncate bg-slate-900/55 px-1.5 py-0.5 text-[9px] text-white/90">{{ $img->caption }}</figcaption>
+                                                    @endif
+                                                </figure>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                     <div class="flex flex-wrap items-start justify-between gap-2">
                                         <div>
                                             <h3 class="text-base font-extrabold text-slate-900">{{ $type->name }}</h3>

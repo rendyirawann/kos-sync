@@ -21,7 +21,7 @@
             <div class="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-brand-200/30 blur-3xl"></div>
             <div class="pointer-events-none absolute -left-20 top-12 size-72 rounded-full bg-amber-100/40 blur-3xl"></div>
 
-            <div class="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8">
+            <div class="relative pb-12 pt-10 sm:pb-16 sm:pt-14 w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
                 <div class="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
                     <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-sm">
                         <span class="size-2 animate-pulse rounded-full bg-brand-500"></span>
@@ -34,7 +34,7 @@
                 </div>
 
                 {{-- Search bar --}}
-                <div class="mx-auto max-w-5xl rounded-2xl border border-slate-200/80 bg-white p-3 shadow-lg shadow-slate-200/60 sm:p-4" role="search">
+                <div class="mx-auto max-w-6xl rounded-2xl border border-slate-200/80 bg-white p-3 shadow-lg shadow-slate-200/60 sm:p-4" role="search">
                     <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
                         <div class="relative md:col-span-5">
                             <label for="search-input" class="sr-only">Cari lokasi, nama kos, atau fasilitas</label>
@@ -72,7 +72,7 @@
 
                 {{-- Chip fasilitas --}}
                 @if ($chips->isNotEmpty())
-                    <div class="no-scrollbar mx-auto mt-5 flex max-w-5xl items-center gap-2 overflow-x-auto pb-1">
+                    <div class="no-scrollbar mx-auto mt-5 flex max-w-6xl items-center gap-2 overflow-x-auto pb-1">
                         <button type="button" @click="chip = 'all'; apply()"
                             :class="chip === 'all' ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-brand-500 hover:text-brand-600'"
                             class="shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-all">Semua Fasilitas</button>
@@ -87,7 +87,7 @@
         </section>
 
         {{-- ================= DAFTAR KOS ================= --}}
-        <section id="kos" class="mx-auto max-w-7xl scroll-mt-20 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <section id="kos" class="scroll-mt-20 py-8 sm:py-10 w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
             <div class="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
                     <h2 class="text-xl font-bold text-slate-900">Kos Pilihan &amp; Kamar Tersedia</h2>
@@ -99,7 +99,7 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 @foreach ($properties as $property)
                     @php
                         $facilitySet = $property->facilities->pluck('name')->merge($property->roomTypes->flatMap->facilities->pluck('name'))->unique();
@@ -124,7 +124,7 @@
     </div>
 
     {{-- ================= CARA SEWA ================= --}}
-    <section id="cara-sewa" class="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8">
+    <section id="cara-sewa" class="pb-4 w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
         <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
             <h2 class="text-xl font-bold text-slate-900">Cara sewa kamar</h2>
             <p class="text-sm text-slate-500">Tanpa daftar akun — konfirmasi langsung dari pemilik via WhatsApp &amp; email.</p>
@@ -152,7 +152,7 @@
 
     {{-- ================= TESTIMONI ================= --}}
     @if (! empty($testimonials))
-        <section class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <section class="pt-8 w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
             <h2 class="mb-4 text-xl font-bold text-slate-900">Kata penghuni</h2>
             <div class="grid gap-4 md:grid-cols-3">
                 @foreach ($testimonials as $testimonial)

@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         @forelse ($properties as $property)
             <article class="card flex flex-col overflow-hidden">
                 <div class="relative aspect-[16/9] bg-slate-100">

@@ -26,7 +26,7 @@
     @endphp
 
     <section class="border-b border-slate-200/60 bg-linear-to-b from-brand-50/90 via-white to-[#f8fafc] pb-24 pt-8">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-10">
             <p class="text-sm text-slate-500">Kode pesanan</p>
             <div class="mt-1 flex flex-wrap items-center gap-3">
                 <h1 class="font-mono text-3xl font-extrabold tracking-tight text-slate-900">{{ $booking->code }}</h1>
@@ -36,7 +36,7 @@
         </div>
     </section>
 
-    <div class="mx-auto -mt-16 max-w-4xl space-y-6 px-4 sm:px-6">
+    <div class="mx-auto -mt-16 max-w-5xl space-y-6 px-4 sm:px-6 lg:px-10">
         {{-- Langkah --}}
         @unless ($closed)
             <div class="card p-6">

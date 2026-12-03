@@ -1,0 +1,128 @@
+[
+    {
+        "target": "property:kos-melati",
+        "file": "building-30.jpg",
+        "caption": "Foto ilustrasi: JuneJuneHouse · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:JYOUAIHouse_Tainan_Taiwan_Exterior.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "property:kos-melati",
+        "file": "building-24.jpg",
+        "caption": "Foto ilustrasi: Kristijrn · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Madisonville_Boarding_House_01.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "property:kos-melati",
+        "file": "common-42.jpg",
+        "caption": "Foto ilustrasi: Adrian Grycuk · CC BY-SA 3.0 pl · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Kitchen_The_Secret_Garden_Krak%C3%B3w_hostel_2016.jpg",
+        "license": "CC BY-SA 3.0 pl"
+    },
+    {
+        "target": "property:kos-melati",
+        "file": "common-47.jpg",
+        "caption": "Foto ilustrasi: Mike Steele · CC BY 2.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Lisbon_Lounge_Hostel_(41549007234).jpg",
+        "license": "CC BY 2.0"
+    },
+    {
+        "target": "room_type:kos-melati:Kamar Standar",
+        "file": "bedroom-11.jpg",
+        "caption": "Foto ilustrasi: Olybrius · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Toulouse_-_H%C3%B4tel_Croix-Baragnon_-_20250313_(1).jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "room_type:kos-melati:Kamar Standar",
+        "file": "bedroom-12.jpg",
+        "caption": "Foto ilustrasi: mattbuck (category) · CC BY-SA 3.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Jubilee_Campus_MMB_%C2%AB29_Melton_Hall.jpg",
+        "license": "CC BY-SA 3.0"
+    },
+    {
+        "target": "room_type:kos-melati:Kamar AC + KM Dalam",
+        "file": "bedroom-14.jpg",
+        "caption": "Foto ilustrasi: LorfHostelsChain · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Typical_private_double_room.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "room_type:kos-melati:Kamar AC + KM Dalam",
+        "file": "bedroom-10.jpg",
+        "caption": "Foto ilustrasi: Profpcde · CC0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Twin_room_in_a_German_youth_hostel_with_single_beds_and_wardrobe_A.jpg",
+        "license": "CC0"
+    },
+    {
+        "target": "room_type:kos-melati:Kamar AC + KM Dalam",
+        "file": "bathroom-16.jpg",
+        "caption": "Foto ilustrasi: Tomwsulcer · CC0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Phoenix_bathroom_Residence_Inn_Marriott_hotel_with_towels_and_shower.JPG",
+        "license": "CC0"
+    },
+    {
+        "target": "property:kos-kenanga",
+        "file": "building-38.jpg",
+        "caption": "Foto ilustrasi: Timothy A · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Peafowl_Farm_Homestay_Doddegowdana_Koppalu_Aug24_A7CR_02229.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "property:kos-kenanga",
+        "file": "building-39.jpg",
+        "caption": "Foto ilustrasi: Timothy A. Gonsalves · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Kasara_Salikim_Homestay_Sasatgre_Oct24_A7CR_03898.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "property:kos-kenanga",
+        "file": "common-40.jpg",
+        "caption": "Foto ilustrasi: Mx. Granger · CC0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Kitchen_at_Destino26_hostel_in_Montevideo.jpg",
+        "license": "CC0"
+    },
+    {
+        "target": "property:kos-kenanga",
+        "file": "common-46.jpg",
+        "caption": "Foto ilustrasi: Mike Steele · CC BY 2.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Lisbon_Lounge_Hostel_(42636274992).jpg",
+        "license": "CC BY 2.0"
+    },
+    {
+        "target": "room_type:kos-kenanga:Kamar Single",
+        "file": "bedroom-13.jpg",
+        "caption": "Foto ilustrasi: Sumanah · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Cleveland_Hostel_room.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "room_type:kos-kenanga:Kamar Single",
+        "file": "bedroom-15.jpg",
+        "caption": "Foto ilustrasi: JIP · CC BY-SA 3.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Hotel_room_at_Oldhouse_Hostel,_Tallinn,_Estonia.jpg",
+        "license": "CC BY-SA 3.0"
+    },
+    {
+        "target": "room_type:kos-kenanga:Kamar VIP",
+        "file": "bedroom-04.jpg",
+        "caption": "Foto ilustrasi: Washunchuaobha · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3%E5%8D%9A%E7%89%A9%E9%A4%A8_Shenzhen_Museum_Deng_Xiaoping%27s_visit_stay_behind_hotel_bed_room_interior_April_2016_DSC.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "room_type:kos-kenanga:Kamar VIP",
+        "file": "bedroom-08.jpg",
+        "caption": "Foto ilustrasi: Atwngirl · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:2020_-_Max_Hess_House_-_22_-_Guest_Bedroom.jpg",
+        "license": "CC BY-SA 4.0"
+    },
+    {
+        "target": "room_type:kos-kenanga:Kamar VIP",
+        "file": "bathroom-20.jpg",
+        "caption": "Foto ilustrasi: Michael Barera · CC BY-SA 4.0 · Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Sam_Rayburn_House_Museum_June_2017_02_(guest_bathroom).jpg",
+        "license": "CC BY-SA 4.0"
+    }
+]

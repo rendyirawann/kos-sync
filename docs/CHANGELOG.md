@@ -4,6 +4,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ## [Unreleased]
 
+### Changed
+- Halaman publik & panel Kelola Kos memakai layout full width (grid hingga 5 kolom di layar lebar).
+
+### Added
+- Foto ilustrasi berlisensi bebas dari Wikimedia Commons untuk data demo (`DemoPhotoSeeder`, kredit di `database/seeders/demo-photos/CREDITS.md`) dan atribusi foto di galeri.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

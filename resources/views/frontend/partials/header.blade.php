@@ -5,7 +5,7 @@
     $pill = 'flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 sm:px-5 sm:py-2 sm:text-sm';
 @endphp
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="w-full px-4 sm:px-6 lg:px-10 2xl:px-16">
         <div class="flex h-16 items-center justify-between gap-3">
             <a href="{{ route('home') }}" class="group flex items-center gap-2.5" aria-label="{{ $brand['name'] }} — beranda">
                 <img src="{{ $brand['logo_url'] }}" alt="{{ $brand['name'] }}" width="40" height="40"

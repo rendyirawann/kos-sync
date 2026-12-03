@@ -17,7 +17,7 @@
         $lastRejected = $invoice->payments->first(fn ($p) => $p->status->value === 'rejected');
     @endphp
 
-    <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-10">
         <div class="card overflow-hidden">
             <div class="border-b border-slate-100 bg-linear-to-br from-brand-50 to-white p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3">

@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->environment('local')) {
-            $this->call([KosDemoSeeder::class, DemoBookingSeeder::class]);
+            $this->call([KosDemoSeeder::class, DemoPhotoSeeder::class, DemoBookingSeeder::class]);
         }
     }
 }

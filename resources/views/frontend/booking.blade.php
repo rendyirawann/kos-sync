@@ -20,14 +20,14 @@
     @endphp
 
     <section class="border-b border-slate-200/60 bg-linear-to-b from-brand-50/90 via-white to-[#f8fafc] pb-24 pt-8">
-        <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">
             <a href="{{ route('kos.show', $property->slug) }}" class="text-sm text-slate-500 hover:text-brand-700">← Kembali ke {{ $property->name }}</a>
             <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Ajukan Sewa Kamar</h1>
             <p class="mt-2 text-slate-600">{{ $property->name }} · {{ $property->fullAddress() }}</p>
         </div>
     </section>
 
-    <div class="mx-auto -mt-16 max-w-5xl px-4 sm:px-6">
+    <div class="mx-auto -mt-16 max-w-6xl px-4 sm:px-6 lg:px-10">
         @if (! $hasRooms)
             <div class="card p-10 text-center">
                 <p class="text-lg font-bold text-slate-900">Maaf, saat ini tidak ada kamar yang tersedia di {{ $property->name }}.</p>

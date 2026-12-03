@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Facility;
+use App\Models\Image;
 use App\Models\Property;
 use App\Models\Room;
 use App\Models\RoomType;
 use App\Models\User;
 use Database\Seeders\DemoBookingSeeder;
+use Database\Seeders\DemoPhotoSeeder;
 use Database\Seeders\FacilitySeeder;
 use Database\Seeders\KosDemoSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -101,6 +103,16 @@ class OwnerPanelTest extends TestCase
         $this->assertSame(['E-01', 'E-02', 'E-03'], $property->rooms()->orderBy('code')->pluck('code')->all());
         $this->assertSame(800000, $property->roomTypes()->first()->price_monthly);
         $this->get(route('kos.show', 'kos-anggrek'))->assertOk()->assertSee('E-02');
+    }
+
+    public function test_demo_photo_seeder_attaches_licensed_photos_once(): void
+    {
+        $this->seed(DemoPhotoSeeder::class);
+        $this->seed(DemoPhotoSeeder::class);
+
+        $this->assertSame(18, Image::query()->count());
+        $this->assertStringContainsString('Wikimedia Commons', (string) Image::query()->value('caption'));
+        Storage::disk('public')->assertExists(Image::query()->value('path'));
     }
 
     public function test_settings_can_be_updated(): void
