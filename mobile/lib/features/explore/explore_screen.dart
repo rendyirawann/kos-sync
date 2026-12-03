@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/responsive.dart';
 import '../../data/providers.dart';
 import 'property_card.dart';
 
@@ -47,6 +48,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final filter = ref.watch(propertyFilterProvider);
     final properties = ref.watch(propertiesProvider);
     final genders = settings?.genders ?? const [];
+    // Jarak tepi adaptif: 16 px di ponsel, konten terpusat maks. 1280 px di layar lebar.
+    final side = pagePadding(context, maxWidth: Breakpoints.content).left;
 
     return Scaffold(
       body: RefreshIndicator(
@@ -68,11 +71,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(bottom: 28),
-                    child: _Hero(title: settings?.heroTitle, subtitle: settings?.tagline, appName: settings?.appName),
+                    child: _Hero(title: settings?.heroTitle, subtitle: settings?.tagline, appName: settings?.appName, side: side),
                   ),
                   Positioned(
-                    left: AppSpacing.lg,
-                    right: AppSpacing.lg,
+                    left: side,
+                    right: side,
                     bottom: 0,
                     child: Material(
                       elevation: 6,
@@ -103,7 +106,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 height: 40,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: EdgeInsets.symmetric(horizontal: side),
                   children: [
                     _GenderChip(label: 'Semua', selected: filter.gender == null, onTap: () => _setGender(null)),
                     for (final g in genders)
@@ -116,7 +119,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ...properties.when(
               data: (items) => [
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: EdgeInsets.symmetric(horizontal: side),
                   sliver: SliverToBoxAdapter(
                     child: SectionTitle(
                       'Kos tersedia',
@@ -137,14 +140,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
-                    sliver: SliverList.separated(
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
-                      itemBuilder: (context, i) => PropertyCard(
-                        property: items[i],
-                        onTap: () => context.push('/kos/${items[i].slug}'),
-                      ).animate().fadeIn(duration: 300.ms, delay: (60 * i).ms).slideY(begin: 0.06, end: 0),
+                    padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.xl),
+                    // 1 kolom di ponsel, 2–3 kolom di tablet/desktop.
+                    sliver: SliverToBoxAdapter(
+                      child: ResponsiveWrapGrid(
+                        minTileWidth: 340,
+                        maxColumns: 3,
+                        children: [
+                          for (var i = 0; i < items.length; i++)
+                            PropertyCard(
+                              property: items[i],
+                              onTap: () => context.push('/kos/${items[i].slug}'),
+                            ).animate().fadeIn(duration: 300.ms, delay: (60 * i).ms).slideY(begin: 0.06, end: 0),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -159,7 +168,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             if (settings?.whatsappUrl != null)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
+                  padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.xl),
                   child: _AskCard(onTap: () => openExternal(context, settings!.whatsappUrl)),
                 ),
               ),
@@ -173,8 +182,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({this.title, this.subtitle, this.appName});
+  const _Hero({this.title, this.subtitle, this.appName, this.side = AppSpacing.lg});
 
+  final double side;
   final String? title;
   final String? subtitle;
   final String? appName;
@@ -183,7 +193,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     return Container(
-      padding: EdgeInsets.fromLTRB(AppSpacing.lg, top + AppSpacing.lg, AppSpacing.lg, 52),
+      padding: EdgeInsets.fromLTRB(side, top + AppSpacing.lg, side, context.isExpanded ? 72 : 52),
       decoration: const BoxDecoration(
         gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
@@ -242,7 +252,7 @@ class _Hero extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
               Text(
                 title?.isNotEmpty == true ? title! : 'Temukan kos nyaman, sewa tanpa ribet',
-                style: const TextStyle(color: Colors.white, fontSize: 24, height: 1.25, fontWeight: FontWeight.w800),
+                style: TextStyle(color: Colors.white, fontSize: context.isExpanded ? 34 : 24, height: 1.25, fontWeight: FontWeight.w800),
               ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.15, end: 0),
               const SizedBox(height: AppSpacing.sm),
               Text(

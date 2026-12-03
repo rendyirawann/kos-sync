@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/providers.dart';
 
@@ -48,7 +49,7 @@ class _DetailView extends StatelessWidget {
         slivers: [
           SliverAppBar(
             pinned: true,
-            expandedHeight: 280,
+            expandedHeight: context.isExpanded ? 400 : 280,
             backgroundColor: AppColors.brand700,
             foregroundColor: Colors.white,
             title: Text(
@@ -58,7 +59,7 @@ class _DetailView extends StatelessWidget {
             flexibleSpace: FlexibleSpaceBar(background: _Gallery(photos: property.gallery)),
           ),
           SliverPadding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: pagePadding(context, maxWidth: 1000),
             sliver: SliverList.list(
               children: [
                 Row(
@@ -100,10 +101,13 @@ class _DetailView extends StatelessWidget {
                   'Pilih tipe kamar',
                   trailing: Text('${property.roomTypes.length} tipe', style: const TextStyle(color: AppColors.slate500)),
                 ),
-                for (final type in property.roomTypes) ...[
-                  _RoomTypeCard(property: property, type: type),
-                  const SizedBox(height: AppSpacing.md),
-                ],
+                // Ponsel: 1 kolom; tablet/desktop: 2 kolom.
+                ResponsiveWrapGrid(
+                  minTileWidth: 420,
+                  maxColumns: 2,
+                  spacing: AppSpacing.md,
+                  children: [for (final type in property.roomTypes) _RoomTypeCard(property: property, type: type)],
+                ),
                 if (property.rules.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   const SectionTitle('Peraturan kos'),
@@ -335,7 +339,11 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md + MediaQuery.paddingOf(context).bottom),
+    padding: pagePadding(
+      context,
+      maxWidth: 1000,
+      vertical: 0,
+    ).copyWith(top: AppSpacing.md, bottom: AppSpacing.md + MediaQuery.paddingOf(context).bottom),
     decoration: const BoxDecoration(
       color: Colors.white,
       border: Border(top: BorderSide(color: AppColors.slate200)),

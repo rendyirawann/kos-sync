@@ -1,8 +1,9 @@
 # Kos Sync Mobile
 
 Aplikasi Flutter untuk calon penyewa & penghuni: jelajah kos, ajukan sewa, lacak pesanan,
-dan kirim bukti bayar (pembayaran awal maupun tagihan bulanan). Data diambil dari API publik
-Laravel `/api/v1` di folder induk.
+dan kirim bukti bayar (pembayaran awal maupun tagihan bulanan). Pemilik kos bisa masuk ke
+**mode pemilik** untuk mengonfirmasi pesanan, memeriksa bukti bayar, dan menagih penghuni.
+Data diambil dari API Laravel `/api/v1` di folder induk.
 
 ## Menjalankan
 
@@ -19,6 +20,21 @@ flutter run --dart-define=API_BASE_URL=https://kos.domain-anda.com   # server la
 
 Alamat server juga bisa diganti dari tab **Lainnya → Alamat server** (disimpan terenkripsi di perangkat).
 
+### Debug di browser (Windows)
+
+Jalankan `start-dev.bat` di folder induk. Satu jendela Windows Terminal berisi tab **Web**
+(`php artisan serve` di http://127.0.0.1:8881), **Log**, **Mobile** (`flutter run -d web-server`
+di http://127.0.0.1:5180, hot reload `r`, hot restart `R`), dan **Shell**.
+
+- Port 5180 dipakai karena 5173 sudah dipakai Vite.
+- Origin aplikasi web harus ada di `CORS_ALLOWED_ORIGINS` pada `.env` Laravel,
+  mis. `http://127.0.0.1:8881,http://127.0.0.1:5180` (bat memberi peringatan bila belum).
+- Pembukaan pertama butuh 1–2 menit (kompilasi). Bila layar tetap putih setelah refresh,
+  tekan `R` di tab Mobile atau jalankan ulang `flutter run`.
+- Ukuran ponsel/tablet: DevTools (F12) → *Toggle device toolbar* (Ctrl+Shift+M).
+- VS Code: konfigurasi debug Chrome (breakpoint) bisa dibuat di `.vscode/launch.json` dengan
+  `cwd: mobile` dan argumen `--web-port 5180 --dart-define=API_BASE_URL=http://127.0.0.1:8881`.
+
 Pratinjau web satu origin dengan server lokal:
 
 ```bash
@@ -32,8 +48,9 @@ cp -r build/web ../public/m                    # buka http://127.0.0.1:8881/m/in
 |---|---|
 | `lib/core` | Konfigurasi server, klien API (Dio), penyimpanan aman, tema, formatter, validator, widget bersama |
 | `lib/data` | Model, repository, provider Riverpod |
-| `lib/features` | `explore` (daftar & detail kos), `booking` (form sewa, pesanan), `payment`, `more`, `splash` |
-| `lib/app/router.dart` | go_router + 3 tab (Jelajah, Pesanan, Lainnya) |
+| `lib/features` | `explore` (daftar & detail kos), `booking` (form sewa, pesanan), `payment`, `more`, `splash`, `owner` (mode pemilik) |
+| `lib/core/widgets/responsive.dart` | Breakpoint, padding halaman, grid adaptif, navigasi bawah ↔ NavigationRail |
+| `lib/app/router.dart` | go_router: tab penyewa (Jelajah, Pesanan, Lainnya) & tab pemilik `/pemilik` (Ringkasan, Pesanan, Tagihan) |
 | `tool/buat_ikon.py` | Generator logo/ikon aplikasi (Pillow) |
 | `assets/fonts` | Plus Jakarta Sans (SIL OFL 1.1) |
 
@@ -53,5 +70,8 @@ flutter analyze && flutter test
 
 - Penyewa tidak punya akun: pesanan dibuka dengan **kode pesanan + nomor WhatsApp**, disimpan di
   `flutter_secure_storage`.
-- Pemilik kos memakai panel web **Kelola Kos** (tombol di tab Lainnya). Login pemilik di dalam
-  aplikasi membutuhkan token API (mis. Laravel Sanctum) yang belum dipasang.
+- Mode pemilik: tab **Lainnya → Masuk sebagai pemilik**, memakai akun yang sama dengan panel web
+  (butuh izin `owner.access`). Login menghasilkan token Sanctum ber-ability `owner` yang disimpan di
+  `flutter_secure_storage`; token dicabut saat keluar, dan respons 401 otomatis mengeluarkan sesi.
+- Kelola kamar, foto, dan pengaturan tetap lewat panel web **Kelola Kos**.
+- Tata letak responsif: < 840px bilah navigasi bawah, ≥ 840px NavigationRail (berlabel ≥ 1200px).

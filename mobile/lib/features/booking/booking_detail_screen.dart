@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/providers.dart';
 import '../payment/payment_screen.dart';
@@ -103,7 +104,7 @@ class _DetailBody extends ConsumerWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: pagePadding(context),
       children: [
         Container(
           padding: const EdgeInsets.all(AppSpacing.lg),

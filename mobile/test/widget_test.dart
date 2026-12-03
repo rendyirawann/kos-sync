@@ -5,7 +5,9 @@ import 'package:kos_sync_mobile/core/config/app_config.dart';
 import 'package:kos_sync_mobile/core/theme/app_theme.dart';
 import 'package:kos_sync_mobile/core/utils/formatters.dart';
 import 'package:kos_sync_mobile/core/utils/validators.dart';
+import 'package:kos_sync_mobile/core/widgets/responsive.dart';
 import 'package:kos_sync_mobile/data/models/models.dart';
+import 'package:kos_sync_mobile/data/models/owner_models.dart';
 import 'package:kos_sync_mobile/features/explore/property_card.dart';
 
 Map<String, dynamic> _propertyJson() => {
@@ -92,5 +94,72 @@ void main() {
 
     await tester.tap(find.text('Kos Melati'));
     expect(tapped, isTrue);
+  });
+
+  test('jumlah kolom grid menyesuaikan lebar layar', () {
+    expect(gridColumns(380), 1);
+    expect(gridColumns(760), 2);
+    expect(gridColumns(1240, max: 3), 3);
+  });
+
+  testWidgets('navigasi: bilah bawah di ponsel, rail samping di layar lebar', (tester) async {
+    Widget shell() => MaterialApp(
+      theme: AppTheme.light,
+      home: AdaptiveNavShell(
+        body: const SizedBox(),
+        selectedIndex: 0,
+        onSelected: (_) {},
+        items: const [
+          NavItem(icon: Icons.explore_outlined, selectedIcon: Icons.explore, label: 'Jelajah'),
+          NavItem(icon: Icons.receipt_long_outlined, selectedIcon: Icons.receipt_long, label: 'Pesanan'),
+        ],
+      ),
+    );
+
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    tester.view.physicalSize = const Size(400, 800);
+    await tester.pumpWidget(shell());
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpWidget(shell());
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  test('model pemilik: aksi pesanan & tagihan dari API', () {
+    final booking = OwnerBooking.fromJson({
+      'code': 'KS-261201-AB12C',
+      'status': {'value': 'pending', 'label': 'Menunggu Konfirmasi', 'color': 'warning'},
+      'customer': {'name': 'Rani', 'phone': '6281299990001', 'email': 'rani@example.test'},
+      'actions': {'confirm': true, 'reject': true, 'cancel': false, 'complete': false},
+      'payments': [
+        {
+          'id': 3,
+          'amount': 500000,
+          'method': 'QRIS',
+          'status': {'label': 'Menunggu', 'color': 'warning'},
+          'is_pending': true,
+        },
+      ],
+      'invoices': [],
+    });
+    expect(booking.can('confirm'), isTrue);
+    expect(booking.can('complete'), isFalse);
+    expect(booking.payments.single.isPending, isTrue);
+
+    final dashboard = OwnerDashboard.fromJson({
+      'kpi': {'revenue': 1500000, 'occupancy': 75, 'overdue_count': 2},
+      'chart': [
+        {'label': 'Des', 'value': 1500000, 'current': true},
+      ],
+      'due_soon': [],
+    });
+    expect(dashboard.kpi.occupancy, 75);
+    expect(dashboard.chart.single.current, isTrue);
   });
 }

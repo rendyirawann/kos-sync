@@ -44,6 +44,8 @@ class NetImage extends StatelessWidget {
       fit: fit,
       height: height,
       width: width,
+      // Web debug (origin beda dengan server): foto /storage tetap tampil lewat <img>.
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       errorBuilder: (_, _, _) => placeholder,
       loadingBuilder: (context, child, progress) =>
           progress == null ? child : Container(height: height, width: width, color: AppColors.slate100),

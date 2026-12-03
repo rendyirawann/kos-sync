@@ -29,6 +29,7 @@ class SecureStore {
   static const _storage = FlutterSecureStorage();
   static const _kBookings = 'kossync.bookings';
   static const _kBaseUrl = 'kossync.base_url';
+  static const _kOwner = 'kossync.owner_session';
 
   Future<List<SavedBooking>> readBookings() async {
     try {
@@ -56,4 +57,17 @@ class SecureStore {
 
   Future<void> writeBaseUrl(String? url) =>
       url == null || url.isEmpty ? _storage.delete(key: _kBaseUrl) : _storage.write(key: _kBaseUrl, value: url);
+
+  /// Sesi pemilik: `{token, name, email}`; null bila belum/sudah keluar.
+  Future<Map<String, dynamic>?> readOwnerSession() async {
+    try {
+      final raw = await _storage.read(key: _kOwner);
+      return raw == null || raw.isEmpty ? null : (jsonDecode(raw) as Map).cast<String, dynamic>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeOwnerSession(Map<String, dynamic>? session) =>
+      session == null ? _storage.delete(key: _kOwner) : _storage.write(key: _kOwner, value: jsonEncode(session));
 }

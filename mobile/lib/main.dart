@@ -33,12 +33,5 @@ class KosSyncApp extends StatelessWidget {
     locale: const Locale('id', 'ID'),
     supportedLocales: const [Locale('id', 'ID'), Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    // Di tablet/browser lebar, tampilan dibatasi selebar ponsel besar agar tetap proporsional.
-    builder: (context, child) => ColoredBox(
-      color: const Color(0xFFE2E8F0),
-      child: Center(
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: child),
-      ),
-    ),
   );
 }

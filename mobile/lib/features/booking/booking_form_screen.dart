@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/providers.dart';
 
@@ -163,7 +164,7 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
     return Form(
       key: _form,
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: pagePadding(context),
         children: [
           _Step(number: 1, title: 'Pilih kamar di ${widget.property.name}'),
           SizedBox(

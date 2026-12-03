@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/responsive.dart';
 import '../../data/providers.dart';
 
 /// Tab Pesanan: pesanan tersimpan di HP ini + lacak pesanan dengan kode & nomor WA.
@@ -47,7 +48,7 @@ class BookingsScreen extends ConsumerWidget {
                 ),
               )
             : ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: pagePadding(context),
                 itemCount: items.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
                 itemBuilder: (context, i) {
@@ -70,6 +71,7 @@ class BookingsScreen extends ConsumerWidget {
     isScrollControlled: true,
     // Root navigator: sheet tampil di atas navigasi bawah, bukan di dalam tab.
     useRootNavigator: true,
+    constraints: const BoxConstraints(maxWidth: 560),
     showDragHandle: true,
     backgroundColor: Colors.white,
     builder: (_) => const _LookupSheet(),

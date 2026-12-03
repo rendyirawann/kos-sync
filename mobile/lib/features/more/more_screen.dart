@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/responsive.dart';
+import '../../data/owner_providers.dart';
 import '../../data/providers.dart';
 
 const String appVersion = '1.0.0';
@@ -17,11 +20,12 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appSettingsProvider).value;
     final appName = settings?.appName ?? 'Kos Sync';
+    final owner = ref.watch(ownerSessionProvider).value;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Lainnya')),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: pagePadding(context),
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -74,9 +78,15 @@ class MoreScreen extends ConsumerWidget {
           _MenuCard(
             children: [
               _MenuTile(
+                icon: Icons.admin_panel_settings_outlined,
+                title: owner == null ? 'Masuk sebagai pemilik' : 'Mode pemilik (${owner.name})',
+                subtitle: 'Konfirmasi pesanan, cek bukti bayar & tagih penghuni',
+                onTap: () => context.go('/pemilik'),
+              ),
+              _MenuTile(
                 icon: Icons.dashboard_customize_rounded,
-                title: 'Panel Kelola Kos',
-                subtitle: 'Kelola kamar, pesanan & tagihan (masuk lewat browser)',
+                title: 'Panel web Kelola Kos',
+                subtitle: 'Kelola kamar, foto & pengaturan (lewat browser)',
                 onTap: settings == null ? null : () => openExternal(context, settings.ownerPanelUrl),
               ),
             ],

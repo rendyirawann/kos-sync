@@ -29,13 +29,48 @@ class ApiClient {
 
   late final Dio _dio;
 
+  /// Token Bearer pemilik kos (null = mode penyewa/tamu).
+  String? _token;
+
+  /// Dipanggil saat server menolak token (401) agar sesi pemilik dibersihkan.
+  void Function()? onUnauthorized;
+
+  set token(String? value) => _token = value;
+
+  bool get hasToken => _token != null;
+
   /// Arahkan ulang permintaan berikutnya setelah alamat server diubah.
   void refreshBaseUrl() => _dio.options.baseUrl = AppConfig.apiUrl;
 
-  Future<ApiResponse> get(String path, {Map<String, dynamic>? query}) =>
-      _send(() => _dio.get<dynamic>(path, queryParameters: _clean(query)));
+  Options get _options => Options(headers: {if (_token != null) 'Authorization': 'Bearer $_token'});
 
-  Future<ApiResponse> post(String path, {Object? data}) => _send(() => _dio.post<dynamic>(path, data: data));
+  Future<ApiResponse> get(String path, {Map<String, dynamic>? query}) =>
+      _send(() => _dio.get<dynamic>(path, queryParameters: _clean(query), options: _options));
+
+  Future<ApiResponse> post(String path, {Object? data}) => _send(() => _dio.post<dynamic>(path, data: data, options: _options));
+
+  /// Unduh berkas privat (mis. bukti transfer) memakai token pemilik.
+  Future<Uint8List> bytes(String url) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        url,
+        options: _options.copyWith(responseType: ResponseType.bytes, headers: {..._options.headers!, 'Accept': '*/*'}),
+      );
+      if ((response.statusCode ?? 0) >= 400) {
+        _checkUnauthorized(response.statusCode);
+        throw ApiException(_fallback(response.statusCode ?? 0), statusCode: response.statusCode);
+      }
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (e) {
+      throw ApiException(_networkMessage(e), statusCode: e.response?.statusCode);
+    }
+  }
+
+  void _checkUnauthorized(int? status) {
+    if (status == 401 && _token != null) {
+      onUnauthorized?.call();
+    }
+  }
 
   Map<String, dynamic>? _clean(Map<String, dynamic>? query) {
     query?.removeWhere((_, value) => value == null || (value is String && value.isEmpty));
@@ -57,6 +92,7 @@ class ApiClient {
         );
       }
 
+      _checkUnauthorized(status);
       throw ApiException(map['message'] as String? ?? _fallback(status), statusCode: status, errors: _errors(map['errors']));
     } on DioException catch (e) {
       final status = e.response?.statusCode;
