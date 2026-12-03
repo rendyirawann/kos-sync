@@ -111,7 +111,7 @@ docs/                    Dokumentasi teknis
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — alur request, layer, modul
 - [docs/DATABASE.md](docs/DATABASE.md) — tabel, relasi, ERD
 - [docs/SECURITY.md](docs/SECURITY.md) — kontrol keamanan (OWASP) & pelaporan celah
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — checklist production
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — panduan deploy ke VPS langkah demi langkah (Nginx, PHP-FPM, PostgreSQL, HTTPS, queue, backup)
 - [docs/CHANGELOG.md](docs/CHANGELOG.md) — riwayat perubahan
 
 `routes/api.php` belum berisi endpoint, sehingga belum ada `docs/API.md`.
