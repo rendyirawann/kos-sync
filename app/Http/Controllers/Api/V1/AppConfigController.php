@@ -7,6 +7,7 @@ use App\Support\Brand;
 use App\Support\KosSettings;
 use App\Support\WhatsApp;
 use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
 
 /**
  * Konfigurasi publik untuk aplikasi mobile: identitas, kontak pemilik,
@@ -14,6 +15,16 @@ use Illuminate\Http\JsonResponse;
  */
 class AppConfigController extends ApiController
 {
+    #[OA\Get(
+        path: '/config',
+        operationId: 'getConfig',
+        summary: 'Konfigurasi aplikasi',
+        tags: ['Publik'],
+        responses: [
+            new OA\Response(response: 200, description: 'Identitas, kontak, metode & skema bayar, batas durasi sewa', content: new OA\JsonContent(allOf: [new OA\Schema(ref: '#/components/schemas/Envelope'), new OA\Schema(properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'app_name', type: 'string', example: 'Kos Sync'), new OA\Property(property: 'tagline', type: 'string'), new OA\Property(property: 'hero_title', type: 'string'), new OA\Property(property: 'hero_subtitle', type: 'string'), new OA\Property(property: 'whatsapp_url', type: 'string', format: 'uri'), new OA\Property(property: 'payment_instructions', type: 'string', nullable: true), new OA\Property(property: 'payment_methods', type: 'array', items: new OA\Items(type: 'string')), new OA\Property(property: 'payment_scheme', type: 'string', description: 'first_month = bulan pertama + deposit; full = seluruh kontrak', example: 'first_month'), new OA\Property(property: 'min_duration_months', type: 'integer', example: 1), new OA\Property(property: 'max_duration_months', type: 'integer', example: 12), new OA\Property(property: 'max_start_days_ahead', type: 'integer', example: 60), new OA\Property(property: 'genders', type: 'array', items: new OA\Items(properties: [new OA\Property(property: 'value', type: 'string'), new OA\Property(property: 'label', type: 'string')], type: 'object')), new OA\Property(property: 'owner_panel_url', type: 'string', format: 'uri')], type: 'object')])])),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyRequests'),
+        ],
+    )]
     public function __invoke(): JsonResponse
     {
         return $this->ok([

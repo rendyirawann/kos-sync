@@ -42,6 +42,13 @@ flutter build web --release --base-href /m/   # Git Bash: awali dengan MSYS_NO_P
 cp -r build/web ../public/m                    # buka http://127.0.0.1:8881/m/index.html
 ```
 
+## Dokumentasi API (Swagger)
+
+Buka http://127.0.0.1:8881/api/documentation saat server Laravel berjalan. Semua endpoint
+`/api/v1` bisa dicoba langsung (**Try it out**). Untuk endpoint pemilik: jalankan
+`POST /auth/login` dengan akun panel web, salin `token`, klik **Authorize**, lalu tempel tokennya.
+Dokumen dibuat dari atribut `#[OA\...]` di `app/Http/Controllers/Api` dan `app/Http/Resources/V1`.
+
 ## Struktur
 
 | Lokasi | Isi |

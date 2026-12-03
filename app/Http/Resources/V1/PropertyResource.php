@@ -6,6 +6,7 @@ use App\Models\Property;
 use App\Support\WhatsApp;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use OpenApi\Attributes as OA;
 
 /**
  * Kos untuk aplikasi mobile. Detail (deskripsi, peraturan, tipe kamar) hanya
@@ -13,6 +14,33 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin Property
  */
+#[OA\Schema(
+    schema: 'Property',
+    description: 'Kos. Field description, rules, maps_url, whatsapp_url, room_types hanya ada di detail.',
+    properties: [
+        new OA\Property(property: 'id', type: 'integer', example: 1),
+        new OA\Property(property: 'slug', type: 'string', example: 'kos-melati'),
+        new OA\Property(property: 'name', type: 'string', example: 'Kos Melati'),
+        new OA\Property(property: 'gender', properties: [new OA\Property(property: 'value', type: 'string', example: 'putri'), new OA\Property(property: 'label', type: 'string', example: 'Kos Putri')], type: 'object'),
+        new OA\Property(property: 'tagline', type: 'string', nullable: true),
+        new OA\Property(property: 'address', type: 'string', example: 'Jl. Melati No. 12'),
+        new OA\Property(property: 'district', type: 'string', example: 'Lowokwaru', nullable: true),
+        new OA\Property(property: 'city', type: 'string', example: 'Malang'),
+        new OA\Property(property: 'full_address', type: 'string'),
+        new OA\Property(property: 'cover_url', type: 'string', format: 'uri', nullable: true),
+        new OA\Property(property: 'images', type: 'array', items: new OA\Items(ref: '#/components/schemas/Image')),
+        new OA\Property(property: 'facilities', type: 'array', items: new OA\Items(ref: '#/components/schemas/Facility')),
+        new OA\Property(property: 'min_price', type: 'integer', example: 750000),
+        new OA\Property(property: 'rooms_count', type: 'integer', example: 7),
+        new OA\Property(property: 'available_rooms', type: 'integer', example: 4),
+        new OA\Property(property: 'web_url', type: 'string', format: 'uri'),
+        new OA\Property(property: 'description', type: 'string', nullable: true),
+        new OA\Property(property: 'rules', type: 'array', items: new OA\Items(type: 'string')),
+        new OA\Property(property: 'maps_url', type: 'string', nullable: true),
+        new OA\Property(property: 'whatsapp_url', type: 'string', format: 'uri'),
+        new OA\Property(property: 'room_types', type: 'array', items: new OA\Items(ref: '#/components/schemas/RoomType')),
+    ],
+)]
 class PropertyResource extends JsonResource
 {
     /** @return array<int|string, mixed> key integer berasal dari mergeWhen() untuk bagian detail */

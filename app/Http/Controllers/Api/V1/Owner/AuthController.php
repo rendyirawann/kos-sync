@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use OpenApi\Attributes as OA;
 
 /**
  * Login/logout pemilik kos di aplikasi mobile memakai token Sanctum.
@@ -25,6 +26,19 @@ class AuthController extends ApiController
     /**
      * @throws ValidationException
      */
+    #[OA\Post(
+        path: '/auth/login',
+        operationId: 'ownerLogin',
+        summary: 'Login pemilik kos',
+        description: 'Akun sama dengan panel web Kelola Kos; butuh izin owner.access. Salin token lalu klik Authorize.',
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['email', 'password'], properties: [new OA\Property(property: 'email', type: 'string', format: 'email'), new OA\Property(property: 'password', type: 'string', format: 'password'), new OA\Property(property: 'device_name', type: 'string', example: 'Swagger UI', nullable: true)])),
+        tags: ['Auth pemilik'],
+        responses: [
+            new OA\Response(response: 200, description: 'Login berhasil', content: new OA\JsonContent(allOf: [new OA\Schema(ref: '#/components/schemas/Envelope'), new OA\Schema(properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'token', type: 'string', example: '1|AbCdEf...'), new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'), new OA\Property(property: 'expires_at', type: 'string', format: 'date-time', nullable: true), new OA\Property(property: 'user', type: 'object')], type: 'object')])])),
+            new OA\Response(response: 422, ref: '#/components/responses/ValidationError'),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyRequests'),
+        ],
+    )]
     public function login(OwnerLoginRequest $request): JsonResponse
     {
         $email = mb_strtolower((string) $request->validated('email'));
@@ -62,6 +76,18 @@ class AuthController extends ApiController
         ], 'Login berhasil.');
     }
 
+    #[OA\Get(
+        path: '/auth/me',
+        operationId: 'ownerMe',
+        summary: 'Profil pemilik yang login',
+        security: [['sanctum' => []]],
+        tags: ['Auth pemilik'],
+        responses: [
+            new OA\Response(response: 200, description: 'Profil', content: new OA\JsonContent(allOf: [new OA\Schema(ref: '#/components/schemas/Envelope'), new OA\Schema(properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'id', type: 'string'), new OA\Property(property: 'name', type: 'string'), new OA\Property(property: 'email', type: 'string', format: 'email'), new OA\Property(property: 'avatar_url', type: 'string', nullable: true), new OA\Property(property: 'roles', type: 'array', items: new OA\Items(type: 'string'))], type: 'object')])])),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthenticated'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+        ],
+    )]
     public function me(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -71,6 +97,17 @@ class AuthController extends ApiController
     }
 
     /** Cabut token yang sedang dipakai (perangkat lain tetap login). */
+    #[OA\Post(
+        path: '/auth/logout',
+        operationId: 'ownerLogout',
+        summary: 'Keluar (cabut token ini)',
+        security: [['sanctum' => []]],
+        tags: ['Auth pemilik'],
+        responses: [
+            new OA\Response(response: 200, description: 'Berhasil', content: new OA\JsonContent(ref: '#/components/schemas/Envelope')),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthenticated'),
+        ],
+    )]
     public function logout(Request $request): JsonResponse
     {
         /** @var User $user */

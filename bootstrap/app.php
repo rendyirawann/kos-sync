@@ -99,7 +99,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ]);
             }
 
-            if (! $request->expectsJson() && ! $request->is('api/*')) {
+            // Halaman Swagger (/api/documentation) dibuka di browser: tamu diarahkan ke login, bukan JSON.
+            $isApi = $request->is('api/*') && ! $request->routeIs('l5-swagger.*');
+
+            if (! $request->expectsJson() && ! $isApi) {
                 return null; // web → view resources/views/errors/{kode}.blade.php
             }
 

@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use OpenApi\Attributes as OA;
 
 /**
  * Tagihan bulanan dari aplikasi: daftar per status, tandai lunas, kirim pengingat.
@@ -23,6 +24,20 @@ class InvoiceController extends ApiController
 {
     public function __construct(private readonly BillingService $billing) {}
 
+    #[OA\Get(
+        path: '/owner/invoices',
+        operationId: 'ownerListInvoices',
+        summary: 'Daftar tagihan (25 per halaman)',
+        security: [['sanctum' => []]],
+        tags: ['Pemilik'],
+        parameters: [new OA\QueryParameter(name: 'status', description: 'Bawaan: open', required: false, schema: new OA\Schema(type: 'string', default: 'open', enum: ['open', 'overdue', 'payment_review', 'paid', 'all'])), new OA\QueryParameter(name: 'page', description: 'Halaman', required: false, schema: new OA\Schema(type: 'integer', minimum: 1))],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar tagihan', content: new OA\JsonContent(allOf: [new OA\Schema(ref: '#/components/schemas/Envelope'), new OA\Schema(properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/OwnerInvoice')), new OA\Property(property: 'meta', ref: '#/components/schemas/PageMeta')])])),
+            new OA\Response(response: 422, ref: '#/components/responses/ValidationError'),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthenticated'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+        ],
+    )]
     public function index(Request $request): JsonResponse
     {
         Gate::authorize('booking.manage');
@@ -58,6 +73,22 @@ class InvoiceController extends ApiController
     /**
      * @throws ValidationException
      */
+    #[OA\Post(
+        path: '/owner/invoices/{invoice}/mark-paid',
+        operationId: 'ownerMarkInvoicePaid',
+        summary: 'Tandai tagihan lunas (bayar di luar aplikasi)',
+        security: [['sanctum' => []]],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['paid_via'], properties: [new OA\Property(property: 'paid_via', type: 'string', description: 'Salah satu dari GET /config → payment_methods', example: 'Tunai'), new OA\Property(property: 'note', type: 'string', nullable: true)])),
+        tags: ['Pemilik'],
+        parameters: [new OA\PathParameter(name: 'invoice', description: 'Nomor tagihan', required: true, schema: new OA\Schema(type: 'string'), example: 'INV-202612-0001')],
+        responses: [
+            new OA\Response(response: 200, description: 'Lunas', content: new OA\JsonContent(allOf: [new OA\Schema(ref: '#/components/schemas/Envelope'), new OA\Schema(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/OwnerInvoice')])])),
+            new OA\Response(response: 404, ref: '#/components/responses/NotFound'),
+            new OA\Response(response: 422, ref: '#/components/responses/ValidationError'),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthenticated'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+        ],
+    )]
     public function markPaid(MarkInvoicePaidRequest $request, Invoice $invoice): JsonResponse
     {
         try {
@@ -72,6 +103,21 @@ class InvoiceController extends ApiController
     /**
      * @throws ValidationException
      */
+    #[OA\Post(
+        path: '/owner/invoices/{invoice}/remind',
+        operationId: 'ownerRemindInvoice',
+        summary: 'Kirim pengingat tagihan (email/WA gateway)',
+        security: [['sanctum' => []]],
+        tags: ['Pemilik'],
+        parameters: [new OA\PathParameter(name: 'invoice', description: 'Nomor tagihan', required: true, schema: new OA\Schema(type: 'string'), example: 'INV-202612-0001')],
+        responses: [
+            new OA\Response(response: 200, description: 'Pengingat diproses', content: new OA\JsonContent(allOf: [new OA\Schema(ref: '#/components/schemas/Envelope'), new OA\Schema(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/OwnerInvoice')])])),
+            new OA\Response(response: 404, ref: '#/components/responses/NotFound'),
+            new OA\Response(response: 422, ref: '#/components/responses/ValidationError'),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthenticated'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+        ],
+    )]
     public function remind(Invoice $invoice): JsonResponse
     {
         Gate::authorize('booking.manage');

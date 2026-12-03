@@ -11,6 +11,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 - Aplikasi Flutter responsif: bilah navigasi bawah di ponsel, NavigationRail di tablet/desktop (≥ 840px), grid kartu 1–3 kolom, konten dibatasi lebar baca.
 
 ### Added
+- Dokumentasi Swagger (L5-Swagger) di `/api/documentation` untuk semua endpoint `/api/v1` (atribut OpenAPI di controller & resource API, tombol **Authorize** untuk token Sanctum). Terbuka di lokal; di production wajib login dengan izin `owner.access`. Test memastikan setiap route `api/v1` terdokumentasi.
 - API pemilik kos `/api/v1/auth/*` & `/api/v1/owner/*` (Laravel Sanctum, token ber-ability `owner`, kedaluwarsa `SANCTUM_EXPIRATION`): ringkasan, pesanan (konfirmasi/tolak/batal/selesai), verifikasi bukti bayar, tagihan (pengingat & tandai lunas). Token dicabut saat logout atau akun diblokir; `sanctum:prune-expired` terjadwal harian.
 - Mode pemilik di aplikasi Flutter (`/pemilik`): login, ringkasan + grafik pendapatan, daftar & detail pesanan, tagihan.
 - `start-dev.bat`: Laravel (`artisan serve` 8881), log, dan debug web Flutter (`-d web-server`, port 5180) dalam satu jendela Windows Terminal.

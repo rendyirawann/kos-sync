@@ -36,6 +36,7 @@ npm ci && npm run build
 php artisan migrate --force
 php artisan storage:link
 php artisan optimize          # config, route, view, event cache
+php artisan l5-swagger:generate   # dokumen Swagger (production tidak membuat ulang otomatis)
 php artisan queue:restart
 ```
 
@@ -72,4 +73,5 @@ Opsional: `php artisan reverb:start` via supervisor untuk realtime panel admin.
 - [ ] Cek header di securityheaders.com (target A) dan console browser bebas CSP violation
 - [ ] Daftarkan `https://domain/sitemap.xml` di Google Search Console
 - [ ] Pastikan `robots.txt` mengizinkan halaman publik (otomatis bila `APP_ENV=production`)
+- [ ] Buka `/api/documentation`: tamu harus diarahkan ke login; hanya akun pemilik/pengelola yang bisa melihat
 - [ ] Uji alur: ajukan sewa → konfirmasi → bayar → verifikasi; cek email terkirim dari antrean
